@@ -144,7 +144,7 @@ function lireTrains(J){
   const V=J.Siri.ServiceDelivery.EstimatedTimetableDelivery[0].EstimatedJourneyVersionFrame?.[0]?.EstimatedVehicleJourney||[];
   const arret=passe=>c=>({gare:c.StopPointName?.[0]?.value||'',passe,quai:!!c.VehicleAtStop,sup:[c.ArrivalStatus,c.DepartureStatus].includes('CANCELLED'),voie:(c.ArrivalPlatformName||c.DeparturePlatformName)?.value||'',
     prevu:Date.parse(c.AimedArrivalTime||c.AimedDepartureTime),part:Date.parse(c.ActualDepartureTime||c.ExpectedDepartureTime||c.ActualArrivalTime||c.ExpectedArrivalTime||c.AimedArrivalTime),reel:Date.parse(c.ActualArrivalTime||c.ExpectedArrivalTime||c.ActualDepartureTime||c.ExpectedDepartureTime||c.AimedArrivalTime||c.AimedDepartureTime)});
-  return V.map(j=>({nom:j.TrainNumbers?.TrainNumberRef?.[0]||'',court:/short/i.test(j.VehicleFeatureRef),arrets:[...(j.RecordedCalls?.RecordedCall||[]).map(arret(true)),...(j.EstimatedCalls?.EstimatedCall||[]).map(arret(false))]}));
+  return V.map(j=>({nom:j.TrainNumbers?.TrainNumberRef?.[0]||'',maj:Date.parse(j.RecordedAtTime),court:/short/i.test(j.VehicleFeatureRef),arrets:[...(j.RecordedCalls?.RecordedCall||[]).map(arret(true)),...(j.EstimatedCalls?.EstimatedCall||[]).map(arret(false))]}));
 }
 // Où en est le train d'une étape de conduite, entre la gare où tu le prends et celle où tu le quittes. null : absent du direct.
 function suivi(T,x,minuit){
@@ -165,11 +165,19 @@ const LIGNE_LIVE=[['Branche Mitry',['Mitry - Claye','Villeparisis - Mitry-le-Neu
 ['Branche Robinson',['Sceaux','Fontenay-aux-Roses','Robinson']],['Branche Saint-Rémy',['Parc de Sceaux','La Croix de Berny','Antony','Fontaine Michalon','Les Baconnets','Massy - Verrières','Massy-Palaiseau','Palaiseau','Palaiseau-Villebon','Lozère','Le Guichet','Orsay-Ville','Bures-sur-Yvette','La Hacquinière','Gif-sur-Yvette','Courcelle sur Yvette','Saint-Rémy-lès-Chevreuse']]];
 const RANG=new Map(LIGNE_LIVE.flatMap(b=>b[1]).map((g,i)=>[g,i]));
 const sensLive=A=>RANG.get(A[0].gare)<RANG.get(A.at(-1).gare)?'S':'N',retardLive=c=>Math.round((c.reel-c.prevu)/6e4);
+// Où en est un train. de : dernière gare vue, ou gare où il est à quai ; n : gare suivante ; tenu : à quai alors qu'il devait être reparti.
+// glisse : temps perdu depuis la dernière prévision, à ajouter aux gares suivantes. null : arrivé, ou sans nouvelles 10 min après l'heure de sa prochaine gare.
+function etatLive({arrets:A,maj},t,recu=t){
+  const vu=A.findLast(c=>c.passe),quai=A.find(c=>c.quai&&!c.sup),suite=A.filter(c=>!c.passe&&!c.sup),de=quai||vu,n=suite.find(c=>c!==quai);
+  if(!de||!suite.length||t-Math.max(maj||de.part,n?n.reel:0)>6e5||!quai&&n===suite.at(-1)&&t-n.reel>12e4)return null;
+  const tenu=!!quai&&!!n&&recu-quai.part>6e4,g=tenu?t-quai.part:n?t-n.reel:0;
+  return{de,n,quai,suite,tenu,glisse:g>6e4?g:0};
+}
 // Trains attendus à une gare, le plus proche d'abord. fin : terminus réel ; arrivee : il s'arrête là.
-function prochains(T,gare,t){
-  return T.flatMap(({nom,court,arrets:A})=>{const i=A.findIndex(c=>c.gare===gare),c=A[i];if(!c||c.passe||c.reel<t-6e4&&!c.quai)return[];
+function prochains(T,gare,t,recu=t){
+  return T.flatMap(x=>{const{nom,court,arrets:A}=x,i=A.findIndex(c=>c.gare===gare),c=A[i],g=!c||c.quai?0:etatLive(x,t,recu)?.glisse||0;if(!c||c.passe||c.reel+g<t-6e4&&!c.quai)return[];
     const suite=A.slice(i).filter(x=>!x.sup),fin=suite.at(-1)||A.at(-1);
-    return[{nom,court,sens:sensLive(A),reel:c.reel,retard:retardLive(c),voie:c.voie,quai:c.quai,sup:c.sup,fin:fin.gare,arrivee:!c.sup&&fin===c}]}).sort((a,b)=>a.reel-b.reel);
+    return[{nom,court,sens:sensLive(A),reel:c.reel+g,retard:retardLive(c)+Math.round(g/6e4),voie:c.voie,quai:c.quai,sup:c.sup,fin:fin.gare,arrivee:!c.sup&&fin===c}]}).sort((a,b)=>a.reel-b.reel);
 }
 // Gares traversées de a à b, dans l'ordre, en passant par la bonne branche.
 const BLOC=new Map(LIGNE_LIVE.flatMap(([,L],k)=>L.map(g=>[g,k])));
@@ -178,11 +186,11 @@ function chemin(a,b){
   const L=[Math.min(A,B)<2&&Math.min(A,B),2,Math.max(A,B)>2&&Math.max(A,B)].filter(k=>k!==false).flatMap(k=>LIGNE_LIVE[k][1]),i=L.indexOf(a),j=L.indexOf(b);
   return i<=j?L.slice(i,j+1):L.slice(j,i+1).reverse();
 }
-// Trains en ligne : à quai au départ, ou partis, pas arrivés et vus depuis moins de 20 min. de, vers : gares qui encadrent le train ; part : fraction du trajet.
-function enLigne(T,t){
-  return T.flatMap(({nom,arrets:A})=>{const vu=A.findLast(c=>c.passe),quai=A.find(c=>c.quai&&!c.sup),suite=A.filter(c=>!c.passe&&!c.sup),de=quai||vu,n=suite.find(c=>c!==quai);if(!de||!suite.length||!quai&&t-vu.part>12e5)return[];
-    const a=!n?0:quai&&t<quai.part?0:Math.min(.94,Math.max(0,(t-de.part)/Math.max(3e4,n.reel-de.part)));
-    return[{nom,sens:sensLive(A),de:de.gare,vers:(n||de).gare,part:a,quai:!!quai&&!a,fin:suite.at(-1).gare,retard:retardLive(suite[0])}]});
+// Trains en ligne. de, vers : gares qui encadrent le train ; part : fraction du trajet. Un train tenu à quai y reste jusqu'à ce que le direct le dise parti.
+function enLigne(T,t,recu=t){
+  return T.flatMap(x=>{const e=etatLive(x,t,recu);if(!e)return[];const{de,n,quai,suite,tenu,glisse}=e;
+    const a=!n||tenu||quai&&t<quai.part?0:Math.min(.94,Math.max(0,(t-de.part)/Math.max(3e4,n.reel-de.part)));
+    return[{nom:x.nom,sens:sensLive(x.arrets),de:de.gare,vers:(n||de).gare,part:a,quai:!!quai&&!a,tenu,glisse,depuis:de.reel,fin:suite.at(-1).gare,retard:retardLive(n||suite[0])+Math.round(glisse/6e4)}]});
 }
 // Écarte des positions triées pour laisser au moins `pas` entre elles, chaque groupe restant centré sur sa vraie place.
 function ecarte(Y,pas){

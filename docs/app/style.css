@@ -137,8 +137,8 @@ label.coche{display:flex;gap:10px;align-items:center;min-height:44px;font-weight
 #plan [aria-pressed=true].gare{background:color-mix(in srgb,var(--conduite) 14%,transparent)}
 #plan .train{position:absolute;left:0;top:-22px;width:100%;height:44px;padding:0;border:0;background:none;cursor:pointer;--c:var(--forfait);pointer-events:none;transition:transform 1s linear,opacity .25s var(--ease)}
 #plan .train.tard{--c:var(--manoeuvre)}#plan .train.part{opacity:0}
-#plan .train i{position:absolute;left:-9px;top:13px;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--carte);display:grid;place-items:center;pointer-events:auto;transition:transform 1s linear}
-#plan .train i::before{content:"";position:absolute;inset:-5px}
+#plan .train i{position:absolute;left:-11px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--carte);display:grid;place-items:center;pointer-events:auto;transition:transform 1s linear}
+#plan .train i svg{width:15px;height:15px;stroke-width:2.4}#plan .train i::before{content:"";position:absolute;inset:-5px}
 #plan .train svg{flex:none;width:12px;height:12px;fill:none;stroke:var(--sur);stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round}
 #plan .train span{position:absolute;left:calc(var(--n) + 92px);top:9px;width:104px;height:26px;padding:0 3px 0 4px;gap:2px;border-radius:8px;background:var(--fond);color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait);display:flex;align-items:center;font:600 .86rem var(--din);white-space:nowrap;pointer-events:auto;transition:transform .3s var(--ease)}
 #plan .train span::before{content:"";position:absolute;inset:-9px 0}#plan .train b{margin-left:auto;padding:1px 4px}#plan .train span svg{stroke:var(--c)}
@@ -146,6 +146,8 @@ label.coche{display:flex;gap:10px;align-items:center;min-height:44px;font-weight
 #plan button:focus-visible{outline:3px solid var(--conduite);outline-offset:-2px}
 @media (hover:hover) and (pointer:fine){#plan .gare:hover{background:color-mix(in srgb,var(--encre) 7%,transparent)}}
 @media (max-width:359px){#planBoite{padding:12px 6px}#plan .gare{font-size:.8rem;line-height:1.05;overflow-wrap:anywhere}#plan .gare.bout{font-size:.84rem}#plan .gare small{font-size:.75rem;white-space:nowrap}#plan .train span{width:96px;padding:0 3px;gap:2px;font-size:.82rem}}
+/* le train dans la liste des arrêts */
+.teteV{position:sticky;top:0;z-index:1;background:var(--carte);padding-bottom:8px}.arretsT .ici b{color:var(--conduite)}.arretsT li.ici::after{display:none}.picT{position:absolute;left:62px;top:calc(50% - 14px);width:28px;height:28px;border-radius:50%;background:var(--conduite);display:grid;place-items:center}.picT svg{width:19px;height:19px;fill:none;stroke:var(--carte);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* volet : carte normale, ou panneau du bas au toucher sur téléphone */
 .fermeV{float:right;width:44px;height:44px;margin:-8px -8px 0 8px;border:0;border-radius:50%;background:var(--creux);font-size:1.3rem;cursor:pointer}
 .arretsT{list-style:none;margin:12px 0 0;padding:0}.arretsT li{position:relative;display:grid;grid-template-columns:66px 1fr auto;gap:28px;column-gap:30px;align-items:center;min-height:40px}.arretsT .non b{text-decoration:line-through}
