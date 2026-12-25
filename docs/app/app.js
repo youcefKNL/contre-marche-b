@@ -159,5 +159,5 @@ $('#dAutres').innerHTML=lienD(RATP+'RERB','Documentation de la ligne B','Règles
 setInterval(seconde,1e3);addEventListener('hashchange',()=>{ouvre();charge();peintLigne()});
 // Toujours la dernière version : au retour dans l'appli après 6 h, la page se recharge.
 const ne=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&Date.now()-ne>216e5)location.reload();else charge()});
-if('serviceWorker'in navigator&&!local)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator&&!local)navigator.serviceWorker.register('sw.js').catch(()=>{}); // sans lui, l'appli marche quand même en ligne
 ouvre();peintDirect();charge();
