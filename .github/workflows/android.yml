@@ -1,0 +1,27 @@
+# Publie l'appli Android quand une étiquette v1, v2… est poussée. Il faut les secrets CLE_ANDROID (fichier .p12 en base64) et CLE_MDP.
+name: Appli Android
+on: { push: { tags: ['v*'] } }
+permissions: { contents: write }
+jobs:
+  publie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.9 }
+      - env:
+          CLE_ANDROID: ${{ secrets.CLE_ANDROID }}
+          CLE_MDP: ${{ secrets.CLE_MDP }}
+          CLE_FICHIER: ${{ runner.temp }}/cle.p12
+          NUMERO: ${{ github.run_number }}
+          VERSION: ${{ github.ref_name }}
+        working-directory: android
+        run: |
+          test -n "$CLE_ANDROID" || { echo "Secret CLE_ANDROID absent"; exit 1; }
+          echo "$CLE_ANDROID" | base64 -d > "$CLE_FICHIER"
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk contre-marche-b.apk
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" android/contre-marche-b.apk --title "Contre-marche B $GITHUB_REF_NAME" --generate-notes
