@@ -37,7 +37,9 @@ Rien à installer, gratuit, sans compte
 
 **On t'envoie prendre dans une autre gare.** Ouvre Temps, puis Trajet, et choisis « Arriver avant ». Tu vois l'heure à laquelle partir, bus de nuit compris.
 
-**Tu cherches ta vraie fiche.** Ouvre ton service et touche « Voir les vraies fiches ». Le lien t'amène au bon dossier sur l'intranet RATP, avec ton identification habituelle, et l'appli te donne la page.
+**Tu cherches ta vraie fiche.** Ouvre ton service : trois boutons ouvrent directement ta fiche horaire, ta fiche de travail et ton tableau de présence, à la bonne page. Le PDF s'ouvre sur l'intranet RATP, avec ton identification habituelle.
+
+**Tu veux le texte officiel.** En bas de chaque onglet, un bouton ouvre le document qui s'applique : RER C 15, NT B 520, DIR 040, REC 033, SPF 206 ou SPF 454.
 
 ## Trois façons de l'utiliser
 

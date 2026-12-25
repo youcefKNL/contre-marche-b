@@ -2,7 +2,7 @@ import assert from'node:assert/strict';
 import{Relais,lireDemande}from'../serveur/relais.js';
 import{createHash}from'node:crypto';import{readdirSync,readFileSync}from'node:fs';
 const lis=f=>readFileSync(new URL('../docs/app/'+f,import.meta.url),'utf8');
-const L=new Function(lis('donnees.js')+lis('logique.js')+';return{SERVICES,TRAINS,decoupe,trajet,journee,retard,reposEcourte,demande,arrets,arriverAvant,garesCoupees,coupuresAnnoncees,ecarte,chemin,lireTrains,lireItineraires,offreDu}')();
+const L=new Function(lis('donnees.js')+lis('logique.js')+';return{PDF:DONNEES.PDF,SERVICES,TRAINS,decoupe,trajet,journee,retard,reposEcourte,demande,arrets,arriverAvant,garesCoupees,coupuresAnnoncees,ecarte,chemin,lireTrains,lireItineraires,offreDu}')();
 const H=Date.parse('2026-12-25T17:40:00Z');
 /* logique */
 {const n=texte=>[{actif:true,coupe:true,titre:'',texte}],a=(gare,m,o)=>({gare,reel:H+m*6e4,passe:false,quai:false,sup:false,...o});
@@ -20,6 +20,8 @@ const a=L.arriverAvant(L.arrets('LBJOCHARLINE_US_27'),'rem','den',600,2);assert.
 /* services : journées sans trou, et jamais la position d'un train garé */
 let nb=0;for(const O of Object.values(L.SERVICES))for(const l of Object.values(O))for(const s of l){nb++;const S=L.decoupe(s);assert.equal(S[0].a,s[2]);assert.equal(S.at(-1).b,s[3]);S.slice(1).forEach((x,i)=>assert.equal(x.a,S[i].b));for(const e of s[4])if(e[0]==='D'||e[0]==='G')assert.equal(e.length,4)}
 assert.ok(nb>1500);assert.ok(!/\d-[VQ]\w+\/\d-/.test(lis('donnees.js')));
+/* chaque service a ses trois PDF, chacun son numéro */
+{const n=new Set();for(const[o,S]of Object.entries(L.SERVICES))for(const[k,l]of Object.entries(S)){for(let i=0;i<3;i++)n.add(L.PDF[o][i][k]);for(const s of l)assert.ok(s[5].every(p=>p>0),o+k+s[0])}assert.equal(n.size,144);assert.ok([...n].every(Number.isInteger))}
 /* serveur : demandes acceptées */
 const u=q=>lireDemande('https://x.dev/api/'+q);
 assert.equal(u('trains').nom,'trains');assert.equal(u('trajet?de=rem&vers=den&avant=1&quand=20261226T042531').p.quand,'20261226T042500');
