@@ -1,0 +1,9 @@
+plugins{id 'com.android.application' version '8.7.3'}
+android{
+  namespace 'fr.contremarche.b'
+  compileSdk 34
+  defaultConfig{applicationId 'fr.contremarche.b';minSdk 26;targetSdk 34;versionCode((System.getenv('NUMERO')?:'1').toInteger());versionName(System.getenv('VERSION')?:'essai')}
+  // La clé de signature vient des secrets du dépôt, jamais d'un fichier.
+  signingConfigs{publie{def f=System.getenv('CLE_FICHIER');if(f){storeFile file(f);storeType 'pkcs12';storePassword System.getenv('CLE_MDP');keyAlias 'contre-marche-b';keyPassword System.getenv('CLE_MDP')}}}
+  buildTypes{release{minifyEnabled true;if(System.getenv('CLE_FICHIER'))signingConfig signingConfigs.publie}}
+}

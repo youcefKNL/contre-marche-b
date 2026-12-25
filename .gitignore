@@ -1,0 +1,11 @@
+cle.js
+.dev.vars
+.env*
+*.p12
+*.jks
+*.pdf
+documents/
+node_modules/
+.wrangler/
+build/
+.gradle/

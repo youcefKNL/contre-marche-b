@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self';connect-src 'self' https://*.workers.dev;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef3f8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b1623" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-title" content="Contre-marche B">
+<title>Contre-marche B</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Rubriques" id="nav"></nav>
+<main>
+<section id="live" hidden>
+  <div class="titre"><h1>RER B en direct</h1><button class="rond" id="majD" aria-label="Actualiser maintenant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button></div>
+  <p id="pouls" class="doux" hidden><i></i><span></span></p>
+  <div id="direct"></div>
+  <button class="voir" id="versAller">Mon trajet en temps réel</button>
+  <div id="ligneD" hidden>
+    <div id="voletBoite"><div class="carte" id="volet"><div class="poignee"></div><div id="voletC"></div></div></div>
+    <div class="carte" id="planBoite">
+      <div class="teteD"><span><b>La ligne maintenant</b><small id="enRoute"></small></span><button class="lien" id="prochB">Prochains trains</button></div>
+      <div class="seg" id="allerA" role="group" aria-label="Aller à une partie de la ligne"><button data-g="0">Nord</button><button data-g="14">Paris</button><button data-g="26">Sud</button><button data-g="36">Vallée</button></div>
+      <div class="leg"><span style="--c:var(--forfait)">À l'heure</span><span style="--c:var(--manoeuvre)">En retard</span><span style="--c:var(--alerte)">Trafic coupé</span></div>
+      <div id="plan"></div>
+      <small>Touche un train ou une gare. Entre deux gares, la position est calculée avec les heures : ce n'est pas un GPS.</small>
+    </div>
+  </div>
+</section>
+
+<section id="aller" hidden>
+  <h1>Mon trajet</h1>
+  <div id="trajet">
+    <div class="carte">
+      <div id="deVers">
+        <label><span>Départ</span><select id="tDe"></select></label>
+        <label><span>Arrivée</span><select id="tVers"></select></label>
+        <button id="inverse" aria-label="Inverser départ et arrivée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button>
+      </div>
+      <div class="seg" id="quand" role="group" aria-label="Quand"><button data-v="N">Maintenant</button><button data-v="P">Partir à</button><button data-v="V">Arriver avant</button></div>
+      <div class="champs" id="quandC" hidden><label>Jour<input type="date" id="tJour"></label><label>Heure<input type="time" id="tHeure"></label></div>
+      <label style="margin-top:16px">Ma marche jusqu'au quai (min)<input type="number" id="tMarche" min="0" max="60" inputmode="numeric"></label>
+    </div>
+    <div class="carte" id="reponse" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="docs" hidden>
+  <h1>Documents</h1>
+  <p class="doux">L'appli ne contient aucun document. Chaque lien ouvre l'intranet RATP, qui te demande de t'identifier.</p>
+  <div class="carte"><label>Jour de ton service<input type="date" id="dJour"></label><div id="dFiches" style="margin-top:12px"></div></div>
+  <div class="carte" id="dAutres"></div>
+</section>
+</main>
+<noscript>Contre-marche B a besoin de JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

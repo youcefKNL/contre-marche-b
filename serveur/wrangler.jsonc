@@ -1,0 +1,8 @@
+{
+  "name": "contre-marche-b",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": { "ORIGINE": "https://youcefknl.github.io" },
+  "durable_objects": { "bindings": [{ "name": "MEMOIRE", "class_name": "Memoire" }] },
+  "exports": { "Memoire": { "type": "durable-object", "storage": "sqlite" } }
+}
