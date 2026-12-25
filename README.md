@@ -6,9 +6,11 @@
 
 **La ligne B en direct, pour ses conducteurs.**
 
-### [Installer l'appli](https://youcefknl.github.io/contre-marche-b/)
+### [Ouvrir la page web](https://youcefknl.github.io/contre-marche-b/app/)
 
-iPhone et Android, gratuit, sans compte
+Rien à installer, gratuit, sans compte
+
+[Installer sur iPhone](https://youcefknl.github.io/contre-marche-b/#ios) · [Installer sur Android](https://youcefknl.github.io/contre-marche-b/#android)
 
 </div>
 
@@ -33,9 +35,15 @@ iPhone et Android, gratuit, sans compte
 
 **Tu cherches une fiche.** Ouvre Documents et choisis le jour. Le lien t'amène au bon dossier sur l'intranet RATP, avec ton identification habituelle.
 
-## Installer
+## Trois façons de l'utiliser
 
-Ouvre la **[page d'installation](https://youcefknl.github.io/contre-marche-b/)** sur ton téléphone et suis les trois étapes. L'appli se met à jour toute seule.
+| | Pour qui | Comment |
+|---|---|---|
+| **Page web** | Tu ne veux rien installer | [Ouvre-la](https://youcefknl.github.io/contre-marche-b/app/), sur téléphone, tablette ou ordinateur |
+| **iPhone** | Tu veux l'icône sur ton écran | [Suis les trois étapes](https://youcefknl.github.io/contre-marche-b/#ios) dans Safari |
+| **Android** | Tu veux l'icône sur ton écran | [Suis les étapes](https://youcefknl.github.io/contre-marche-b/#android) |
+
+Les trois montrent la même chose et se mettent à jour toutes seules.
 
 ## À garder en tête
 

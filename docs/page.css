@@ -2,8 +2,8 @@
 @media (prefers-color-scheme:dark){:root{--fond:#0b1623;--carte:#132334;--encre:#e8f0f8;--doux:#a3b6c9;--trait:#29405a;--bleu:#6db3ee;--sur:#0b1623}}
 *{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.55 "Segoe UI",system-ui,sans-serif}
 main{max-width:860px;margin:auto;padding:48px 16px calc(32px + env(safe-area-inset-bottom))}
-header{text-align:center;margin-bottom:40px}header img{border-radius:20px}header p{color:var(--doux);font-size:1.15rem;margin:0 0 24px}
-h1,h2{font-family:var(--din);line-height:1.15}h1{font-size:clamp(2.2rem,9vw,3.4rem);margin:16px 0 8px}h2{font-size:1.4rem;margin:0 0 12px}
+header{text-align:center;margin-bottom:40px}header img{border-radius:20px}header p{color:var(--doux);font-size:1.15rem;margin:0 0 24px}header .note{font-size:1rem;margin:12px 0 0}
+h1,h2,h3{font-family:var(--din);line-height:1.15}h1{font-size:clamp(2.2rem,9vw,3.4rem);margin:16px 0 8px}h2,h3{font-size:1.4rem;margin:0 0 12px}h2.option{text-align:center;margin-bottom:16px}h3{font-size:1.25rem}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;border-radius:12px;background:var(--bleu);color:var(--sur);font-weight:700;text-decoration:none}.btn:focus-visible{outline:3px solid var(--encre);outline-offset:3px}
 .deux{display:grid;gap:12px}section{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:20px}ol{margin:0;padding-left:22px}li+li{margin-top:8px}
 .maj{text-align:center;margin:32px auto;max-width:52ch}.vues{display:flex;justify-content:center;gap:16px}.vues img{width:min(46%,300px);height:auto;border:1px solid var(--trait);border-radius:20px}
