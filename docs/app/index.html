@@ -15,6 +15,40 @@
 <body>
 <nav aria-label="Rubriques" id="nav"></nav>
 <main>
+<div class="seg" id="sousNav" role="navigation" aria-label="Dans cette rubrique" hidden></div>
+
+<section id="journee">
+  <h1>Une journée type</h1>
+  <p class="doux">Un aller-retour Saint-Rémy / Gare du Nord, phase par phase, avec les temps officiels.</p>
+  <div class="carte">
+    <svg id="graphe" role="img" aria-label="Graphique de marche d'un exemple d'aller-retour : temps en horizontal, gares en vertical"></svg>
+    <div class="lecteur"><button class="btn" id="lire">Lire</button><input type="range" id="temps" min="0" max="1000" value="0" aria-label="Avancer dans le service"></div>
+    <div id="phase"></div>
+    <div class="leg" id="legende"></div>
+    <small>Exemple pour comprendre, pas un vrai service : omnibus, marche C, train de 2 éléments garé voie 2. Les documents ne donnent pas les temps au nord de Gare du Nord (SNCF).</small>
+  </div>
+  <h2>Les limites de ta journée</h2>
+  <p class="doux">Huit règles, à la même échelle. En bleu un maximum, en vert un minimum que tu dois avoir.</p>
+  <div class="carte entre" id="limites"></div>
+  <p class="src">Source : RER C 15, annexe 1.</p>
+</section>
+
+<section id="services" hidden>
+  <div class="choixSv">
+    <h1>Les vrais services</h1>
+    <p class="doux">Choisis ton attachement et un jour, puis touche un service pour voir ta journée heure par heure.</p>
+  </div>
+  <div class="grille deux">
+    <div class="carte choixSv">
+      <label>Attachement<select id="site"></select></label>
+      <div class="jourSv" style="margin-top:12px"><button id="hier" aria-label="Jour précédent">‹</button><label>Jour<input type="date" id="dateSv"></label><button id="demain" aria-label="Jour suivant">›</button></div>
+      <p id="offreSv" style="margin:12px 0" aria-live="polite"></p>
+      <div class="seg" id="catSv"></div>
+      <ul id="listeSv"></ul>
+    </div>
+    <div class="carte" id="ficheSv"></div>
+  </div>
+</section>
 <section id="live" hidden>
   <div class="titre"><h1>RER B en direct</h1><button class="rond" id="majD" aria-label="Actualiser maintenant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button></div>
   <p id="pouls" class="doux" hidden><i></i><span></span></p>
@@ -33,31 +67,225 @@
   <p class="doux"><small>Source : Île-de-France Mobilités (PRIM)</small></p>
 </section>
 
+<section id="droits" hidden>
+  <h1>Combien on te doit</h1>
+  <p class="doux">Entre tes heures réelles. Le calcul reprend les formules de la circulaire RER C 15.</p>
+  <div class="carte" id="calcJour">
+    <h2 style="margin-top:0">Ma journée respecte&#8209;t&#8209;elle les règles ?</h2>
+    <div class="seg" data-seg="parties"><button data-v="1">Service en 1 partie</button><button data-v="2">Service en 2 parties</button></div>
+    <div class="champs" style="margin:14px 0">
+      <label>Prise de service<input type="time" id="a1" value="05:00"></label>
+      <label><span id="lb1">Fin de service</span><input type="time" id="b1" value="11:50"></label>
+      <label class="p2">Reprise<input type="time" id="a2" value="12:30"></label>
+      <label class="p2">Fin de service<input type="time" id="b2" value="15:30"></label>
+      <label>Fin de service la veille<input type="time" id="veille" value="19:00"></label>
+    </div>
+    <div id="resJour" aria-live="polite"></div>
+  </div>
+  <div class="grille deux">
+    <div class="carte">
+      <h2 style="margin-top:0">J'ai fini en retard</h2>
+      <p class="doux">Au-delà de 10 minutes, ce qui dépasse compte double.</p>
+      <div class="champs">
+        <label>Prise de service<input type="time" id="rp" value="18:30"></label>
+        <label>Fin prévue<input type="time" id="rf" value="00:50"></label>
+        <label>Fin réelle<input type="time" id="rr" value="01:15"></label>
+      </div>
+      <label class="coche"><input type="checkbox" id="we">Vendredi, samedi ou veille de fête</label>
+      <div id="resRetard" aria-live="polite"></div>
+      <p class="src">Articles 05-03, 05-04 et 07-03.</p>
+    </div>
+    <div class="carte">
+      <h2 style="margin-top:0">On a rogné mon repos</h2>
+      <p class="doux">Repos, congé ou temps compensé écourté.</p>
+      <div class="seg" data-seg="quand"><button data-v="v">La veille</button><button data-v="l">Le lendemain</button></div>
+      <div class="champs" style="margin-top:12px">
+        <label>Je suis<select id="qui"><option value="R">au roulement (pas de réserve)</option></select></label>
+        <label id="lprevu"><span></span><input type="time" id="ep" value="13:00"></label>
+        <label id="lreel"><span></span><input type="time" id="er" value="14:10"></label>
+      </div>
+      <div id="resRepos" aria-live="polite"></div>
+      <p class="src">Annexe 7.</p>
+    </div>
+  </div>
+  <div class="carte"><h3>À ne pas oublier</h3><p style="margin:0">C'est à toi de présenter le décompte, <b>le jour même</b>, sur ton bulletin de conduite. Tu retrouves le temps dû sur ton bulletin mensuel de pointage, colonnes TS et TC. <span class="src">Articles 08-01 et 08-02.</span></p></div>
+</section>
+
+<section id="rouler" hidden>
+  <h1>Le temps prévu pour rouler</h1>
+  <p class="doux">Choisis ton trajet. Touche une gare pour la passer sans arrêt : le temps se recalcule.</p>
+  <div class="grille deux">
+    <div class="carte">
+      <div class="seg" data-seg="branche"><button data-v="S">Saint-Rémy</button><button data-v="R">Robinson</button></div>
+      <div class="champs" style="margin:12px 0">
+        <label>Départ<select id="de"></select></label><label>Arrivée<select id="vers"></select></label>
+      </div>
+      <h3 id="marcheT">Marche horaire</h3>
+      <div class="seg" data-seg="marche" role="group" aria-labelledby="marcheT"><button data-v="A">A</button><button data-v="B">B</button><button data-v="C">C</button><button data-v="D">D</button></div>
+      <p class="src">La marche change seulement les temps d'arrêt. A est la plus large vers le sud, B vers le nord, D la plus serrée partout. Le document n'explique pas quand chacune s'applique.</p>
+      <div id="resTrajet" aria-live="polite"></div>
+      <button class="btn" id="rouleBtn">Faire rouler le train</button>
+      <p class="src">Du départ à l'arrivée, temps théoriques MI79 rénové. SPF 206, annexes 3 et 8.</p>
+    </div>
+    <div class="carte"><ol id="gares"></ol></div>
+  </div>
+  <h2>Repartir dans l'autre sens</h2>
+  <p class="doux">Le changement de cabine prend plus de la moitié du temps. Il est compté pour un seul conducteur.</p>
+  <div class="carte"><div class="leg"><span style="--c:var(--forfait)">Service voyageurs</span><span style="--c:var(--conduite)">Parcours du train</span><span style="--c:var(--retour)">Changement de cabine</span></div><div id="retours"></div></div>
+  <p class="src">SPF 206, annexe 5. Avec un glissement (un autre conducteur reprend le train), le temps baisse de 3 min 35 s avec passage au tiroir, de 4 min à quai.</p>
+</section>
+
+<section id="garer" hidden>
+  <h1>Garer et dégarer</h1>
+  <p class="doux">Choisis la gare et la situation : les voies se comparent d'un coup d'œil.</p>
+  <div class="carte">
+    <div class="seg" data-seg="action"><button data-v="D">Dégarer</button><button data-v="G">Garer</button></div>
+    <div class="champs" style="margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+      <label>Gare<select id="gGare"></select></label><label>Situation<select id="gSit"></select></label>
+    </div>
+    <div class="seg" data-seg="elem"><button data-v="1">1 élément</button><button data-v="2">2 éléments</button></div>
+    <label class="coche"><input type="checkbox" id="forf" checked><span id="forfT"></span></label>
+    <div id="resGare" aria-live="polite"></div>
+    <p id="noteGare"></p>
+  </div>
+  <div class="carte" style="border-color:var(--manoeuvre)"><h3>Le piège de 2024</h3><p style="margin:0">Depuis mars 2024, les tableaux ne contiennent <b>plus</b> les 3 min de prise de service ni les 2 min de fin de service. Elles ont été retirées à la demande de l'exploitant (21/12/2023). Elles restent dues : il faut les <b>ajouter</b> quand ta manœuvre commence ou finit ton service. <span class="src">NT B 520, pages 5 et 25.</span></p></div>
+  <h2>Ce qui est compté dans chaque opération</h2>
+  <div class="grille deux">
+    <div class="carte"><h3>Dégarage</h3><ol class="pas"><li><b>Prise de service : 3 min.</b> Émargement et lecture des infos.</li><li><b>Marche jusqu'au train.</b> 0,9 s par mètre, 0,6 s par marche d'escalier.</li><li><b>Vérifications du matériel.</b> Durée fixée après essais.</li><li><b>Manœuvre jusqu'au quai.</b></li><li><b>1 min de service voyageurs</b> si le train repart dans le même sens, sinon un changement de cabine.</li></ol></div>
+    <div class="carte"><h3>Garage</h3><ol class="pas"><li><b>1 min de service voyageurs</b> (0 si le train arrive vide), ou un changement de cabine.</li><li><b>Manœuvre jusqu'à la position.</b></li><li><b>Vérifications</b>, visite du train, glaces fermées.</li><li><b>Marche de retour</b> au corps de garde.</li><li><b>Fin de service : 2 min.</b> Émargement, incidents.</li></ol></div>
+    <div class="carte"><h3>Relève à quai</h3><p>Ajoute ton trajet à pied : l'appli calcule le temps dû.</p>
+      <div class="champs"><label>Mètres à pied<input type="number" id="met" min="0" max="5000" value="200" inputmode="numeric"></label><label>Marches d'escalier<input type="number" id="mar" min="0" max="1000" value="40" inputmode="numeric"></label></div><div id="resReleve" aria-live="polite"></div></div>
+    <div class="carte"><h3>Prends ou laisse une cabine</h3><div id="resCabine"></div><p class="src">REC 033, p. 7, MI79 et MI84. Premier temps pour 1 élément, second pour 2. À quai, le service des voyageurs est compris.</p></div>
+  </div>
+  <p class="src">Source : DIR 040.</p>
+  <h2>Coupler, découpler</h2>
+  <div class="carte"><p>Le temps qu'on te doit pour l'opération entière, essais de fin compris d'après les étapes de la directive.</p><div id="resCouple"></div>
+    <p><b>Seul :</b> tu couples ou découples, tu visites les éléments si le train n'est pas préparé, tu reviens en tête et tu fais les essais. <b>Avec un renfort :</b> il fait l'accouplement et les vérifications pendant que tu reviens en tête.</p>
+    <p><b>À ajouter si ça se passe au faisceau :</b> la manœuvre aller, la manœuvre retour, et 1 min de service voyageurs à chaque arrêt à quai, ou un changement de cabine si tu repars dans l'autre sens.</p>
+    <p class="src">Durées : REC 033, p. 7, juin 2012, en vigueur, identiques pour MI79, MI84, MI2N et MI09. Rien pour le MI20. Étapes : DIR 040, p. 10 à 13. REC 033 ne dit pas noir sur blanc que les essais sont dans le total.</p></div>
+</section>
+
 <section id="aller" hidden>
   <h1>Mon trajet</h1>
   <div id="trajet">
     <div class="carte">
       <div id="deVers">
-        <label><span>Départ</span><select id="tDe"></select></label>
-        <label><span>Arrivée</span><select id="tVers"></select></label>
+        <label id="lDe"><span></span><select id="tDe"></select></label>
+        <label id="lVers"><span></span><select id="tVers"></select></label>
         <button id="inverse" aria-label="Inverser départ et arrivée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button>
       </div>
-      <div class="seg" id="quand" role="group" aria-label="Quand"><button data-v="N">Maintenant</button><button data-v="P">Partir à</button><button data-v="V">Arriver avant</button></div>
-      <div class="champs" id="quandC" hidden><label>Jour<input type="date" id="tJour"></label><label>Heure<input type="time" id="tHeure"></label></div>
-      <label style="margin-top:16px">Ma marche jusqu'au quai (min)<input type="number" id="tMarche" min="0" max="60" inputmode="numeric"></label>
+      <div class="seg" data-seg="quandT"><button data-v="N">Maintenant</button><button data-v="P">Partir à</button><button data-v="V">Arriver avant</button></div>
+      <div class="champs" id="quandC"><label>Jour<input type="date" id="tJour"></label><label>Heure<input type="time" id="tHeure"></label></div>
     </div>
     <div class="carte" id="reponse" aria-live="polite"></div>
+    <details class="pli" id="compte"><summary><h2>Comment c'est compté</h2></summary>
+      <div id="compteL"></div>
+      <div class="champs"><label>Marche jusqu'au quai (min)<input type="number" id="tMarche" min="0" max="60" inputmode="numeric"></label>
+      <label>Changer de train (min)<input type="number" id="tCor" min="0" max="30" value="2" inputmode="numeric"></label></div>
+      <p class="src">RER C 15, article 06-05 : le trajet compte dans ta présence, avec la prise ou la fin de service, l'accès au quai et l'attente. La marche vient du temps alloué dans ta gare. Le temps réel est une estimation pour voyageurs, pas un temps alloué officiel.</p>
+    </details>
   </div>
 </section>
 
-<section id="docs" hidden>
-  <h1>Documents</h1>
-  <p class="doux">L'appli ne contient aucun document. Chaque lien ouvre l'intranet RATP, qui te demande de t'identifier.</p>
-  <div class="carte"><label>Jour de ton service<input type="date" id="dJour"></label><div id="dFiches" style="margin-top:12px"></div></div>
-  <div class="carte" id="dAutres"></div>
+<section id="reserve" hidden>
+  <h1>Quand tu es de réserve</h1>
+  <p class="doux">Une réserve dure 7 h. Si tu conduis en ligne au moins 1 h, elle passe à 6 h 30 : coche la case pour le voir.</p>
+  <div class="carte">
+    <label>Ma gare d'attachement<select id="rGare"></select></label>
+    <label class="coche"><input type="checkbox" id="util">J'ai conduit au moins 1 h en ligne</label>
+    <div id="resReserve"></div>
+    <div class="leg"><span style="--c:var(--manoeuvre)">Jour</span><span style="--c:var(--conduite)">Mixte</span><span style="--c:var(--retour)">Nuit</span></div>
+    <p class="src">RER C 15, article 03-17 et annexe 5. La règle des 6 h 30 vise une réserve en une seule vacation, prise à l'improviste. La manœuvre de changement de voies principales compte aussi. Si ta première conduite arrive trop tard pour te libérer à 6 h 30, tu ne dépasses pas l'heure de fin normale et tu touches la compensation.</p>
+  </div>
+  <h2>On te demande quelque chose : vérifie</h2>
+  <div class="carte" id="verif">
+    <div class="champs">
+      <label>Ma réserve<select id="vType"></select></label>
+      <label>Début demandé<input type="time" id="vDeb" value="12:30"></label>
+      <label>Fin demandée<input type="time" id="vFin" value="19:30"></label>
+      <label>Nature<select id="vNat"><option value="L">Conduite</option><option value="P">Préchauffage</option><option value="M">Manœuvres spéciales, 2 parties</option></select></label>
+    </div>
+    <p style="margin:14px 0 6px;font-weight:600;font-size:.9rem">Ce jour-là, je suis</p>
+    <div class="seg" data-seg="repos"><button data-v="n">Jour normal</button><button data-v="v">Veille de repos</button><button data-v="l">Retour de repos</button></div>
+    <label class="coche"><input type="checkbox" id="vDeja">On m'a déjà changé de catégorie depuis mon dernier repos</label>
+    <div id="resVerif" aria-live="polite"></div>
+    <p class="src">Repos vaut aussi pour un congé ou un temps compensé. Les heures de ta réserve sont celles de la gare choisie en haut.</p>
+  </div>
+  <h2>Ce qu'on peut te demander, ou pas</h2>
+  <div class="carte" id="demandes"></div>
+  <h2 id="acces">De ton attachement au quai : le temps alloué</h2>
+  <p class="doux">Aucun document n'affiche ce temps. Mais il est compté dans chaque service : voici le minimum trouvé dans les services de l'appli qui commencent ou finissent par un train, hors nuit du 31 décembre.</p>
+  <div class="carte">
+    <div id="resAcces"></div>
+    <p><b>Si on te donne moins</b>, demande le détail : prise de service, marche jusqu'au quai, consignes.</p>
+    <p class="src">DIR 040, articles 26 et 27 : tu prends un train à quai = 3 min de prise de service + marche + 1 min de consignes. Tu le rends = 1 min + marche + 2 min de fin de service. La marche est donc déduite par calcul, à une minute près. Gare du Nord et Mitry : le détail n'est pas dans les documents, seul le total est sûr.</p>
+  </div>
+  <h2>Tes réflexes</h2>
+  <div class="carte"><ol class="pas">
+    <li><b>Demande la règle.</b> « Sur quel article tu te bases ? » La RER C 15 s'applique aussi à la répartition (article 03-01).</li>
+    <li><b>Fais confirmer.</b> Note l'heure, le nom et la demande exacte. Un message ou une ligne sur la feuille de service vaut mieux qu'un appel.</li>
+    <li><b>Vérifie avant de partir.</b> Si personne ne t'a donné ton service du lendemain, tu le demandes au chef de service. Sans réponse, tu viens aux heures de ton roulement (03-06).</li>
+    <li><b>Réclame le jour même.</b> C'est à toi de porter le temps de compensation sur ton bulletin de conduite du jour (08-01).</li>
+    <li><b>Contrôle en fin de mois.</b> Colonnes TS et TC de ton bulletin de pointage (08-02).</li></ol>
+    <p style="margin:0">Refuser un ordre sur-le-champ peut se retourner contre toi. Cite l'article, fais noter ton désaccord, puis passe par ton encadrement ou tes représentants.</p></div>
+  <h2>Quel type de service ?</h2>
+  <div class="carte"><dl>
+    <dt>A, jour</dt><dd>commence de 4 h 15 à 6 h 29, finit au plus tard à 13 h 30</dd>
+    <dt>B, jour</dt><dd>commence à partir de 6 h 30, finit au plus tard à 13 h 30</dd>
+    <dt>C, mixte</dt><dd>en une fois, commence avant 12 h 30, finit après 13 h 30 et au plus tard à 21 h</dd>
+    <dt>D, mixte</dt><dd>commence de 12 h 30 à 13 h 59, finit au plus tard à 21 h</dd>
+    <dt>E, mixte</dt><dd>commence à partir de 14 h, finit au plus tard à 21 h</dd>
+    <dt>G, nuit</dt><dd>finit entre 21 h et 23 h</dd><dt>F, nuit</dt><dd>finit entre 23 h et 1 h 45</dd><dt>H, nuit</dt><dd>finit après 1 h 45</dd>
+    <dt>TN, grande nuit</dt><dd>commence au plus tôt à 23 h, finit au plus tard à 6 h 30</dd></dl><p class="src">RER C 15, annexe 2.</p></div>
+  <h2>Qui est appelé en premier ?</h2>
+  <div class="grille deux">
+    <div class="carte"><h3>Dans ta gare, au jour le jour</h3><p>On cherche d'abord quelqu'un du <b>même type</b> (A à H), puis de la <b>même catégorie</b> (jour, mixte, nuit). À chaque fois dans cet ordre :</p><ol class="pas"><li>Conducteur dont le service est supprimé</li><li>Réserve hors cadre</li><li>Réserve prévue au roulement</li><li>Conducteur de remplacement</li></ol><p class="src">Hors de ta gare, l'ordre est inversé. Article 03-09.</p></div>
+    <div class="carte"><h3>On te change de catégorie ?</h3><ol class="pas"><li><b>Une seule fois</b>, pour une seule journée entre deux repos.</li><li>Collé à un repos : seulement si ton absence devient <b>plus longue</b>.</li><li>Prévu de jour : pas de préchauffage le lendemain d'un repos.</li><li>Prévu en mixte : pas de manœuvres spéciales en deux parties le lendemain d'un repos.</li></ol><p class="src">Article 03-15.</p></div>
+  </div>
+</section>
+
+<section id="reperes" hidden>
+  <h1>Repères</h1>
+  <h2>Comment ton service arrive jusqu'à toi</h2>
+  <div class="carte"><ol class="pas quand">
+    <li data-j="J-6">La répartition établit le service de la journée.</li>
+    <li data-j="J-1">La feuille de service arrive en gare. Tu consultes et tu émarges ton service du lendemain. Avant un congé ou 2 à 3 jours d'absence, tu consultes aussi celui du retour.</li>
+    <li data-j="J">Le chef de gare vérifie les présences et gère absences, retards et remplacements. Le centre de commande suit les trains et les conducteurs en temps réel.</li>
+    <li data-j="Fin">Pas prévenu pour demain ? Tu demandes au chef de service. Sans réponse, tu viens aux heures de ton roulement.</li></ol>
+    <p class="src">RER C 15, articles 03-01 à 03-06. SPF 454, pages 9 et 15.</p></div>
+  <h2>Ce que le futur système SAE+ surveillera</h2>
+  <div class="carte"><p>Ton service y est découpé en segments : prise de service, dégarage, circulation, retournement, garage, fin de service. La prise et la fin de service sont <b>incompressibles</b> : on peut les allonger, jamais les réduire.</p>
+    <dl><dt>Durée dépassée</dt><dd>alerte si un retard te mène au-delà de 7 h, ou de 6 h 30 pour une réserve déjà utilisée</dd><dt>Deux tâches en même temps</dt><dd>alerte si deux segments se chevauchent</dd><dt>Mauvais endroit</dt><dd>alerte si ta tâche commence dans une gare où tu n'es pas</dd><dt>Habilitation</dt><dd>alerte si tu n'es pas formé au matériel ou pas habilité</dd></dl>
+    <p class="src">SPF 454 est un cahier des charges de logiciel (2022). Il décrit ce qui est demandé, pas forcément ce qui est en place.</p></div>
+  <h2>Ce que les textes laissent flou</h2>
+  <p class="doux">Des points à faire préciser par ton encadrement ou tes représentants.</p>
+  <div class="carte" id="flou"></div>
+  <h2>Petit lexique</h2>
+  <div class="carte"><dl>
+    <dt>Amplitude</dt><dd>du tout début à la toute fin de ta journée, coupure comprise</dd>
+    <dt>Attachement</dt><dd>ta gare de rattachement : Denfert, Robinson, Massy ou Saint-Rémy sur la B</dd>
+    <dt>Coupure</dt><dd>la pause entre les deux parties d'un service</dd>
+    <dt>Dégarage</dt><dd>aller chercher un train garé et le mettre en service</dd>
+    <dt>Élément</dt><dd>une rame ; un train en a un ou deux</dd>
+    <dt>Glissement</dt><dd>tu laisses ton train à un autre conducteur et tu prends le suivant</dd>
+    <dt>HLP</dt><dd>haut le pied, train qui roule sans voyageurs</dd>
+    <dt>ION</dt><dd>instruction</dd>
+    <dt>Présence</dt><dd>le temps qui compte comme du travail, trajets vers une autre gare compris</dd>
+    <dt>RM</dt><dd>renfort manœuvre</dd>
+    <dt>TS et TC</dt><dd>temps supplémentaire et temps de compensation</dd></dl></div>
+  <h2>D'où viennent les chiffres</h2>
+  <div class="carte"><a class="source" href="https://guepard.ratp.net/OTCS/llisapi.dll/Open/RERB" target="_blank" rel="noopener noreferrer"><span><b>Documentation de la ligne B</b><small>Intranet RATP</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/></svg></a><a class="source" href="https://urbangroup.ratp.net/ratp-group/siroccoligneb" target="_blank" rel="noopener noreferrer"><span><b>Sirocco ligne B</b><small>Intranet RATP</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/></svg></a><dl>
+    <dt>RER C 15</dt><dd>conditions d'utilisation du personnel de conduite, septembre 2013</dd>
+    <dt>NT B 520</dt><dd>temps de garage et dégarage MI79 et MI84, mai 2024</dd>
+    <dt>DIR 040</dt><dd>méthode de calcul des temps, mai 2012</dd>
+    <dt>REC 033</dt><dd>temps élémentaires des matériels, juin 2012, en vigueur</dd>
+    <dt>Tableaux de présence</dt><dd>et fiches horaires des 8 offres du 25 décembre 2026 au 3 mars 2027</dd>
+    <dt>SPF 206</dt><dd>temps prévisionnels de parcours, avril 2016</dd>
+    <dt>SPF 454</dt><dd>gestion des conducteurs SAE+, septembre 2022</dd></dl>
+    <p>Une note plus récente peut avoir changé une valeur. En cas de litige, c'est le document officiel qui compte. Ces documents portent la mention « propriété de la RATP, reproduction soumise à autorisation » : l'appli les explique avec ses mots et ne les distribue pas. Les originaux sont sur l'intranet, avec ton identification.</p></div>
 </section>
 </main>
 <noscript>Contre-marche B a besoin de JavaScript.</noscript>
-<script type="module" src="app.js"></script>
+<script defer src="donnees.js"></script><script defer src="logique.js"></script><script defer src="app.js"></script>
 </body>
 </html>

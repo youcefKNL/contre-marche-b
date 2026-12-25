@@ -7,4 +7,4 @@ Mise en service, depuis ce dossier :
 1. `npx wrangler login`
 2. `npx wrangler deploy`
 3. `npx wrangler secret put PRIM_CLE`, puis colle la clé quand elle est demandée. Elle ne s'écrit dans aucun fichier.
-4. Copie l'adresse `https://contre-marche-b.….workers.dev` dans `docs/app/config.js`.
+4. Copie l'adresse `https://contre-marche-b.….workers.dev` dans `docs/app/app.js` (SERVEUR) et dans la règle connect-src de `docs/app/index.html`.

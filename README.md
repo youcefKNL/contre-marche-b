@@ -4,7 +4,7 @@
 
 # Contre-marche B
 
-**La ligne B en direct, pour ses conducteurs.**
+**Tes services, tes temps, tes droits et la ligne en direct. Pour les conducteurs de la B.**
 
 ### [Ouvrir la page web](https://youcefknl.github.io/contre-marche-b/app/)
 
@@ -24,16 +24,20 @@ Rien à installer, gratuit, sans compte
 
 | Tu te demandes… | Va dans |
 |---|---|
+| Mon service heure par heure, et combien je conduis ? | **Services** |
 | Où sont les trains, lesquels sont en retard ? | **Live** |
 | Qu'est-ce qui est coupé, et pourquoi ? | **Live** |
-| Je pars à quelle heure pour être à Denfert avant 4 h 25 ? | **Trajet** |
-| Où sont ma fiche horaire et ma fiche de travail ? | **Documents** |
+| Je pars à quelle heure pour être à Denfert avant 4 h 25 ? | **Temps**, puis Trajet |
+| Combien de temps on m'alloue pour rouler, garer ou dégarer ? | **Temps** |
+| J'ai fini en retard, qu'est-ce qu'on me doit ? | **Droits**, puis Mes heures |
+| La répartition me demande ça : elle a le droit ? | **Droits**, puis Réserve |
+| Que veut dire ce sigle, d'où sort ce chiffre ? | **Repères** |
 
 **La ligne est coupée.** Ouvre Live. Les gares touchées sont en pointillés rouges, et chaque train affiche son retard.
 
-**On t'envoie prendre dans une autre gare.** Ouvre Trajet et choisis « Arriver avant ». Tu vois l'heure à laquelle partir, bus de nuit compris.
+**On t'envoie prendre dans une autre gare.** Ouvre Temps, puis Trajet, et choisis « Arriver avant ». Tu vois l'heure à laquelle partir, bus de nuit compris.
 
-**Tu cherches une fiche.** Ouvre Documents et choisis le jour. Le lien t'amène au bon dossier sur l'intranet RATP, avec ton identification habituelle.
+**Tu cherches ta vraie fiche.** Ouvre ton service et touche « Voir les vraies fiches ». Le lien t'amène au bon dossier sur l'intranet RATP, avec ton identification habituelle, et l'appli te donne la page.
 
 ## Trois façons de l'utiliser
 
@@ -49,7 +53,8 @@ Les trois montrent la même chose et se mettent à jour toutes seules.
 
 - **Le Live est une estimation** pour voyageurs, pas un temps alloué. Entre deux gares, la position du train est calculée, ce n'est pas un GPS.
 - **Jamais en conduisant.** L'appli se consulte avant, après ou en coupure.
-- **Aucun document interne ici.** L'appli contient seulement des liens vers l'intranet. N'en ajoute pas, et n'envoie pas de capture de tes fiches.
+- **Les PDF ne sont pas ici.** L'appli explique les règles et les horaires avec ses mots. Les documents restent sur l'intranet RATP, et ce sont eux qui font foi.
+- **Les calculs sont des estimations.** Vérifie avant de réclamer : une note plus récente ou un accord local peut changer un point.
 - **Rien sur toi.** L'appli ne demande ni nom, ni matricule, ni mot de passe. Tes gares restent dans ton téléphone.
 
 Une erreur ? [Signale-la ici](https://github.com/youcefKNL/contre-marche-b/issues), sans document ni information interne.

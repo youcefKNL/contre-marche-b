@@ -1,7 +1,8 @@
 import assert from'node:assert/strict';
-import*as L from'../docs/app/logique.js';
 import{Relais,lireDemande}from'../serveur/relais.js';
 import{readdirSync,readFileSync}from'node:fs';
+const lis=f=>readFileSync(new URL('../docs/app/'+f,import.meta.url),'utf8');
+const L=new Function(lis('donnees.js')+lis('logique.js')+';return{SERVICES,TRAINS,decoupe,trajet,journee,retard,reposEcourte,demande,arrets,arriverAvant,garesCoupees,coupuresAnnoncees,ecarte,chemin,lireTrains,lireItineraires,offreDu}')();
 const H=Date.parse('2026-12-25T17:40:00Z');
 /* logique */
 {const n=texte=>[{actif:true,coupe:true,titre:'',texte}],a=(gare,m,o)=>({gare,reel:H+m*6e4,passe:false,quai:false,sup:false,...o});
@@ -11,6 +12,14 @@ assert.equal(L.coupuresAnnoncees(n('Le trafic est interrompu entre Châtelet les
 assert.deepEqual(L.ecarte([10,100,100,100,300],30),[10,70,100,130,300]);assert.equal(L.chemin('Mitry - Claye','Saint-Rémy-lès-Chevreuse').length,39);
 assert.deepEqual(L.lireTrains({Siri:{ServiceDelivery:{EstimatedTimetableDelivery:[{}]}}}),[]);assert.deepEqual(L.lireItineraires({}),[]);
 assert.equal(L.offreDu('2026-12-26'),'LBSAINES_GF_27');assert.equal(L.offreDu('2028-01-01'),null)}
+/* calculs des onglets Temps et Droits */
+{const h=(a,b=0)=>a*60+b;assert.equal(L.trajet('S',0,1,'C').total,166.8);assert.equal(L.journee({a1:h(5),b1:h(11,50),a2:null,b2:null,veille:null,parties:1}).total,20);
+const r=L.retard(h(18,30),h(0,50),h(1,15),false);assert.deepEqual([r.sup,r.maj,r.nuit],[25,15,0]);assert.equal(L.reposEcourte('A','v',0,h(13)).du,30);
+assert.equal(L.demande({type:'C',debRes:700,deb:h(11,40),fin:h(19),nature:'L',repos:'n',deja:false})[0][0],'non');
+const a=L.arriverAvant(L.arrets('LBJOCHARLINE_US_27'),'rem','den',600,2);assert.ok(a.arr<=600&&a.dep<a.arr)}
+/* services : journées sans trou, et jamais la position d'un train garé */
+let nb=0;for(const O of Object.values(L.SERVICES))for(const l of Object.values(O))for(const s of l){nb++;const S=L.decoupe(s);assert.equal(S[0].a,s[2]);assert.equal(S.at(-1).b,s[3]);S.slice(1).forEach((x,i)=>assert.equal(x.a,S[i].b));for(const e of s[4])if(e[0]==='D'||e[0]==='G')assert.equal(e.length,4)}
+assert.ok(nb>1500);assert.ok(!/\d-[VQ]\w+\/\d-/.test(lis('donnees.js')));
 /* serveur : demandes acceptées */
 const u=q=>lireDemande('https://x.dev/api/'+q);
 assert.equal(u('trains').nom,'trains');assert.equal(u('trajet?de=rem&vers=den&avant=1&quand=20261226T042531').p.quand,'20261226T042500');
@@ -29,9 +38,10 @@ const tr=i=>u(`trajet?de=rem&vers=den&avant=0&quand=20261226T04${String(i).padSt
 {const E={},M=new Map();let net='v1';const q=url=>({url,method:'GET'}),va=async url=>{let r;E.fetch({request:q(url),respondWith:x=>r=x});return r&&await r};
 new Function('self','caches','fetch','location','clients',readFileSync(new URL('../docs/app/sw.js',import.meta.url),'utf8'))({addEventListener:(n,f)=>E[n]=f},{open:async()=>({put:async(k,v)=>M.set(k.url,v),match:async k=>M.get(k.url)})},async()=>{if(!net)throw Error('hors ligne');const r={ok:true,v:net,clone:()=>r};return r},{origin:'https://a.fr'},{});
 assert.equal((await va('https://a.fr/x')).v,'v1');net='v2';assert.equal((await va('https://a.fr/x')).v,'v2');net='';assert.equal((await va('https://a.fr/x')).v,'v2');await assert.rejects(va('https://a.fr/y'));assert.equal(await va('https://serveur.workers.dev/api/trains'),undefined)}
-/* rien d'interne ni de secret dans le dépôt */
+/* ni PDF ni secret dans le dépôt */
 const D=new URL('..',import.meta.url),F=readdirSync(D,{recursive:true}).filter(f=>!/^(\.git|node_modules)([\\/]|$)/.test(f));
 assert.deepEqual(F.filter(f=>/\.(pdf|p12|jks)$|(^|[\\/])(cle\.js|\.dev\.vars)$/.test(f)),[]);
 for(const f of F.filter(f=>/\.(js|mjs|html|css|md|jsonc?|ya?ml|xml|java|gradle)$/.test(f)&&!f.endsWith('test.mjs'))){const s=readFileSync(new URL(f.replaceAll('\\','/'),D),'utf8');
-  assert.ok(!/CLE_PRIM\s*=|const (SERVICES|TRAINS|ACCES|GARAGE|RETOURS|ARRETS)\b/.test(s),f);assert.ok(s.length<6e4,f+' : trop gros, donnée oubliée ?')}
+  assert.ok(!/CLE_PRIM\s*=|%PDF-/.test(s),f)}
+const C=lis('index.html').match(/connect-src ([^;]*)/)[1];assert.equal(C,"'self' https://contre-marche-b.contremarcheb.workers.dev");
 console.log('Tout est bon.');
