@@ -15,9 +15,9 @@ Rien à installer, gratuit, sans compte
 </div>
 
 <p align="center">
-  <img src="docs/images/live.jpg" width="270" alt="Le plan de la ligne B en direct, avec les trains et la partie coupée en pointillés rouges">
+  <img src="docs/images/live.jpg" width="270" alt="Le plan de la ligne B en direct, avec les trains et leur retard">
   &nbsp;&nbsp;
-  <img src="docs/images/trajet.jpg" width="270" alt="Un trajet de Saint-Rémy à Denfert : l'heure d'arrivée en grand, puis les étapes">
+  <img src="docs/images/service.jpg" width="270" alt="Un service heure par heure, avec le lien vers les vraies fiches">
 </p>
 
 ## Pour toi, CR de la B
