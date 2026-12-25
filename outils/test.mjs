@@ -1,6 +1,6 @@
 import assert from'node:assert/strict';
 import{Relais,lireDemande}from'../serveur/relais.js';
-import{readdirSync,readFileSync}from'node:fs';
+import{createHash}from'node:crypto';import{readdirSync,readFileSync}from'node:fs';
 const lis=f=>readFileSync(new URL('../docs/app/'+f,import.meta.url),'utf8');
 const L=new Function(lis('donnees.js')+lis('logique.js')+';return{SERVICES,TRAINS,decoupe,trajet,journee,retard,reposEcourte,demande,arrets,arriverAvant,garesCoupees,coupuresAnnoncees,ecarte,chemin,lireTrains,lireItineraires,offreDu}')();
 const H=Date.parse('2026-12-25T17:40:00Z');
@@ -36,12 +36,13 @@ const vide=new Relais('S',{lire:async k=>k==='compte:trains'?{jour:'2026-12-25',
 const tr=i=>u(`trajet?de=rem&vers=den&avant=0&quand=20261226T04${String(i).padStart(2,'0')}00`);let refus=0;for(let i=0;i<15;i++)if((await r.demande(tr(i),'1.2.3.4')).status===429)refus++;assert.equal(refus,3);assert.equal((await r.demande(tr(20),'5.6.7.8')).status,200)}
 /* hors ligne : internet d'abord, sinon la dernière version vue */
 {const E={},M=new Map();let net='v1';const q=url=>({url,method:'GET'}),va=async url=>{let r;E.fetch({request:q(url),respondWith:x=>r=x});return r&&await r};
-new Function('self','caches','fetch','location','clients',readFileSync(new URL('../docs/app/sw.js',import.meta.url),'utf8'))({addEventListener:(n,f)=>E[n]=f},{open:async()=>({put:async(k,v)=>M.set(k.url,v),match:async k=>M.get(k.url)})},async()=>{if(!net)throw Error('hors ligne');const r={ok:true,v:net,clone:()=>r};return r},{origin:'https://a.fr'},{});
+new Function('self','caches','fetch','location','clients',readFileSync(new URL('../docs/app/sw.js',import.meta.url),'utf8'))({addEventListener:(n,f)=>E[n]=f},{open:async()=>({delete:async k=>{for(const u of M.keys())if(u.split('?')[0]===k.url.split('?')[0])M.delete(u)},put:async(k,v)=>M.set(k.url,v),match:async k=>M.get(k.url)})},async()=>{if(!net)throw Error('hors ligne');const r={ok:true,v:net,clone:()=>r};return r},{origin:'https://a.fr'},{});
 assert.equal((await va('https://a.fr/x')).v,'v1');net='v2';assert.equal((await va('https://a.fr/x')).v,'v2');net='';assert.equal((await va('https://a.fr/x')).v,'v2');await assert.rejects(va('https://a.fr/y'));assert.equal(await va('https://serveur.workers.dev/api/trains'),undefined)}
 /* ni PDF ni secret dans le dépôt */
 const D=new URL('..',import.meta.url),F=readdirSync(D,{recursive:true}).filter(f=>!/^(\.git|node_modules)([\\/]|$)/.test(f));
 assert.deepEqual(F.filter(f=>/\.(pdf|p12|jks)$|(^|[\\/])(cle\.js|\.dev\.vars)$/.test(f)),[]);
 for(const f of F.filter(f=>/\.(js|mjs|html|css|md|jsonc?|ya?ml|xml|java|gradle)$/.test(f)&&!f.endsWith('test.mjs'))){const s=readFileSync(new URL(f.replaceAll('\\','/'),D),'utf8');
   assert.ok(!/CLE_PRIM\s*=|%PDF-/.test(s),f)}
+for(const n of['style.css','donnees.js','logique.js','app.js'])assert.ok(lis('index.html').includes(`${n}?v=${createHash('sha256').update(lis(n).replaceAll('\r\n','\n')).digest('hex').slice(0,10)}`),n+' : relancer publier.mjs');
 const C=lis('index.html').match(/connect-src ([^;]*)/)[1];assert.equal(C,"'self' https://contre-marche-b.contremarcheb.workers.dev");
 console.log('Tout est bon.');
