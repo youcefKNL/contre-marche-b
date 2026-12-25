@@ -1,11 +1,12 @@
-// Relais vers l'API gratuite d'Île-de-France Mobilités (PRIM) : garde la clé, partage les réponses, tient le quota de 1 000 demandes par jour.
+// Relais vers l'API gratuite d'Île-de-France Mobilités (PRIM) : garde la clé, partage les réponses, tient les quotas.
 const PRIM='https://prim.iledefrance-mobilites.fr/marketplace/';
 const ZONES={rem:62978,rob:427230,mpa:63244,den:71056,nor:71410,myc:69065,ryr:73699};
-// ttl en ms, max de demandes par jour et par type : 660 + 150 + 180 = 990.
+// ttl en ms, max de demandes par jour. Quotas PRIM, un par service : 1 000 trains, 4 000 infos, 1 000 trajets (prim.iledefrance-mobilites.fr/fr/notre-offre).
+// On s'arrête à 900 : la même clé sert aussi à l'appli privée.
 const ROUTES={
-  trains:{ttl:12e4,max:660,url:()=>'requete-ligne?LineRef=STIF:Line::C01743:'},
-  infos:{ttl:6e5,max:150,url:()=>'v2/navitia/line_reports/lines/line:IDFM:C01743/line_reports?depth=0&disable_geojson=true'},
-  trajet:{ttl:12e4,max:180,url:p=>`v2/navitia/journeys?from=stop_area:IDFM:${ZONES[p.de]}&to=stop_area:IDFM:${ZONES[p.vers]}&datetime_represents=${p.avant==='1'?'arrival':'departure'}&datetime=${p.quand}&data_freshness=realtime&count=3`}};
+  trains:{ttl:12e4,max:900,url:()=>'requete-ligne?LineRef=STIF:Line::C01743:'},
+  infos:{ttl:12e4,max:900,url:()=>'v2/navitia/line_reports/lines/line:IDFM:C01743/line_reports?depth=0&disable_geojson=true'},
+  trajet:{ttl:12e4,max:900,url:p=>`v2/navitia/journeys?from=stop_area:IDFM:${ZONES[p.de]}&to=stop_area:IDFM:${ZONES[p.vers]}&datetime_represents=${p.avant==='1'?'arrival':'departure'}&datetime=${p.quand}&data_freshness=realtime&count=3`}};
 // Seules ces trois demandes existent. Rien de ce que le téléphone envoie n'est recopié sans contrôle.
 export function lireDemande(url){
   const u=new URL(url),nom=u.pathname.match(/^\/api\/(trains|infos|trajet)$/)?.[1];if(!nom)return null;

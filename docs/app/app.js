@@ -102,10 +102,10 @@ let tour=0;
 function seconde(){charge();tour++;if($('#live').hidden||document.hidden)return;
   const s=Math.round((Date.now()-recu)/1e3),P=$('#pouls');P.hidden=!recu;if(recu){P.classList.toggle('vieux',s>300);P.lastChild.textContent=s>300?`Dernières données à ${heureDe(recu)}`:'Actualisé toutes les 2 minutes'}
   if(!$('#ligneD').hidden&&trains){avance();if(tour%5===0)peintLigne()}}
-// Trains toutes les 2 min, infos toutes les 10 min, seulement quand l'écran est regardé : c'est aussi le rythme du serveur.
+// Trains et infos toutes les 2 min, seulement quand l'écran est regardé : c'est aussi le rythme du serveur.
 async function charge(force){
   if(enCours||!force&&(document.hidden||$('#live').hidden))return;
-  const t=Date.now(),vT=force||t-essai>=12e4,vI=force||t-essaiInfos>=6e5;if(!vT&&!vI)return;
+  const t=Date.now(),vT=force||t-essai>=12e4,vI=force||t-essaiInfos>=12e4;if(!vT&&!vI)return;
   enCours=true;if(vT)essai=t;if(vI)essaiInfos=t;peintDirect();
   const[a,b]=await Promise.allSettled([vT?appel('/api/trains').then(x=>({recu:x.recu,T:lireTrains(x.j)})):null,vI?appel('/api/infos').then(x=>lireInfos(x.j,maintenant())):null]);
   enCours=false;

@@ -22,8 +22,8 @@ const P=await Promise.all(Array.from({length:50},()=>r.demande(T)));assert.equal
 t+=6e4;await R().demande(T);assert.equal(n,1); // réveil du serveur : pas de nouvelle demande
 t+=9e4;assert.equal((await r.demande(T)).corps,'{"n":2}');
 t+=3e5;etat=401;assert.equal((await r.demande(T)).corps,'{"n":2}');assert.equal((await r.demande(u('infos'))).status,502);etat=200;
-M.set('compte:trains',{jour:'2026-12-25',n:660});t+=3e5;const avant=n;assert.equal((await r.demande(T)).status,200);assert.equal(n,avant);
-const vide=new Relais('S',{lire:async k=>k==='compte:trains'?{jour:'2026-12-25',n:660}:undefined,ecrire:async()=>{}},{fetch:f,maintenant:()=>t});assert.equal((await vide.demande(T)).status,429);
+M.set('compte:trains',{jour:'2026-12-25',n:900});t+=3e5;const avant=n;assert.equal((await r.demande(T)).status,200);assert.equal(n,avant);
+const vide=new Relais('S',{lire:async k=>k==='compte:trains'?{jour:'2026-12-25',n:900}:undefined,ecrire:async()=>{}},{fetch:f,maintenant:()=>t});assert.equal((await vide.demande(T)).status,429);
 const tr=i=>u(`trajet?de=rem&vers=den&avant=0&quand=20261226T04${String(i).padStart(2,'0')}00`);let refus=0;for(let i=0;i<15;i++)if((await r.demande(tr(i),'1.2.3.4')).status===429)refus++;assert.equal(refus,3);assert.equal((await r.demande(tr(20),'5.6.7.8')).status,200)}
 /* hors ligne : internet d'abord, sinon la dernière version vue */
 {const E={},M=new Map();let net='v1';const q=url=>({url,method:'GET'}),va=async url=>{let r;E.fetch({request:q(url),respondWith:x=>r=x});return r&&await r};

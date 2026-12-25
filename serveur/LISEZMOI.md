@@ -1,6 +1,6 @@
 # Serveur
 
-Il garde la clé PRIM, partage les réponses entre tous les téléphones et respecte la limite de 1 000 demandes par jour. Il ne garde aucune adresse IP : elle sert seulement, en mémoire, à limiter les recherches trop nombreuses.
+Il garde la clé PRIM, partage les réponses entre tous les téléphones et respecte les quotas de PRIM (900 demandes par jour et par service, sur 1 000 autorisées). Il ne garde aucune adresse IP : elle sert seulement, en mémoire, à limiter les recherches trop nombreuses.
 
 Mise en service, depuis ce dossier :
 
