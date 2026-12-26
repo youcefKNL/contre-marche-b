@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Contre-marche B">
 <title>Contre-marche B</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone-180.png">
-<link rel="stylesheet" href="style.css?v=7f5c83fa3f">
+<link rel="stylesheet" href="style.css?v=901a7ebbcc">
 </head>
 <body>
 <nav aria-label="Rubriques" id="nav"></nav>
@@ -72,12 +72,9 @@
   <p class="doux">Entre tes heures réelles. Le calcul reprend les formules de la circulaire RER C 15.</p>
   <div class="carte" id="calcJour">
     <h2 style="margin-top:0">Ma journée respecte&#8209;t&#8209;elle les règles ?</h2>
-    <div class="seg" data-seg="parties"><button data-v="1">Service en 1 partie</button><button data-v="2">Service en 2 parties</button></div>
     <div class="champs" style="margin:14px 0">
       <label>Prise de service<input type="time" id="a1" value="05:00"></label>
-      <label><span id="lb1">Fin de service</span><input type="time" id="b1" value="11:50"></label>
-      <label class="p2">Reprise<input type="time" id="a2" value="12:30"></label>
-      <label class="p2">Fin de service<input type="time" id="b2" value="15:30"></label>
+      <label>Fin de service<input type="time" id="b1" value="11:50"></label>
       <label>Fin de service la veille<input type="time" id="veille" value="19:00"></label>
     </div>
     <div id="resJour" aria-live="polite"></div>
@@ -108,6 +105,10 @@
       <p class="src">Annexe 7.</p>
     </div>
   </div>
+  <h2>Cas concrets</h2>
+  <p class="doux">Le texte d'un côté, notre lecture de l'autre. Tu sais ce que tu peux affirmer.</p>
+  <div class="carte" id="cas"></div>
+  <p class="src"><b>Écrit</b> : c'est dans le texte officiel. <b>Lecture</b> : le texte se discute. <b>Délégué</b> : un accord ou un usage cité par un livret syndical, à faire confirmer avant de t'en servir.</p>
   <div class="carte"><h3>À ne pas oublier</h3><p style="margin:0">C'est à toi de présenter le décompte, <b>le jour même</b>, sur ton bulletin de conduite. Tu retrouves le temps dû sur ton bulletin mensuel de pointage, colonnes TS et TC. <span class="src">Articles 08-01 et 08-02.</span></p></div>
 </section>
 
@@ -203,7 +204,7 @@
       <label>Ma réserve<select id="vType"></select></label>
       <label>Début demandé<input type="time" id="vDeb" value="12:30"></label>
       <label>Fin demandée<input type="time" id="vFin" value="19:30"></label>
-      <label>Nature<select id="vNat"><option value="L">Conduite</option><option value="P">Préchauffage</option><option value="M">Manœuvres spéciales, 2 parties</option></select></label>
+      <label>Nature<select id="vNat"><option value="L">Conduite</option><option value="P">Préchauffage</option></select></label>
     </div>
     <p style="margin:14px 0 6px;font-weight:600;font-size:.9rem">Ce jour-là, je suis</p>
     <div class="seg" data-seg="repos"><button data-v="n">Jour normal</button><button data-v="v">Veille de repos</button><button data-v="l">Retour de repos</button></div>
@@ -232,7 +233,7 @@
   <div class="carte"><dl>
     <dt>A, jour</dt><dd>commence de 4 h 15 à 6 h 29, finit au plus tard à 13 h 30</dd>
     <dt>B, jour</dt><dd>commence à partir de 6 h 30, finit au plus tard à 13 h 30</dd>
-    <dt>C, mixte</dt><dd>en une fois, commence avant 12 h 30, finit après 13 h 30 et au plus tard à 21 h</dd>
+    <dt>C, mixte</dt><dd>commence avant 12 h 30, finit après 13 h 30 et au plus tard à 21 h</dd>
     <dt>D, mixte</dt><dd>commence de 12 h 30 à 13 h 59, finit au plus tard à 21 h</dd>
     <dt>E, mixte</dt><dd>commence à partir de 14 h, finit au plus tard à 21 h</dd>
     <dt>G, nuit</dt><dd>finit entre 21 h et 23 h</dd><dt>F, nuit</dt><dd>finit entre 23 h et 1 h 45</dd><dt>H, nuit</dt><dd>finit après 1 h 45</dd>
@@ -240,7 +241,7 @@
   <h2>Qui est appelé en premier ?</h2>
   <div class="grille deux">
     <div class="carte"><h3>Dans ta gare, au jour le jour</h3><p>On cherche d'abord quelqu'un du <b>même type</b> (A à H), puis de la <b>même catégorie</b> (jour, mixte, nuit). À chaque fois dans cet ordre :</p><ol class="pas"><li>Conducteur dont le service est supprimé</li><li>Réserve hors cadre</li><li>Réserve prévue au roulement</li><li>Conducteur de remplacement</li></ol><p class="src">Hors de ta gare, l'ordre est inversé. Article 03-09.</p></div>
-    <div class="carte"><h3>On te change de catégorie ?</h3><ol class="pas"><li><b>Une seule fois</b>, pour une seule journée entre deux repos.</li><li>Collé à un repos : seulement si ton absence devient <b>plus longue</b>.</li><li>Prévu de jour : pas de préchauffage le lendemain d'un repos.</li><li>Prévu en mixte : pas de manœuvres spéciales en deux parties le lendemain d'un repos.</li></ol><p class="src">Article 03-15.</p></div>
+    <div class="carte"><h3>On te change de catégorie ?</h3><ol class="pas"><li><b>Une seule fois</b>, pour une seule journée entre deux repos.</li><li>Collé à un repos : seulement si ton absence devient <b>plus longue</b>.</li><li>Prévu de jour : pas de préchauffage le lendemain d'un repos.</li></ol><p class="src">Article 03-15.</p></div>
   </div>
 </section>
 
@@ -262,9 +263,7 @@
   <div class="carte" id="flou"></div>
   <h2>Petit lexique</h2>
   <div class="carte"><dl>
-    <dt>Amplitude</dt><dd>du tout début à la toute fin de ta journée, coupure comprise</dd>
     <dt>Attachement</dt><dd>ta gare de rattachement : Denfert, Robinson, Massy ou Saint-Rémy sur la B</dd>
-    <dt>Coupure</dt><dd>la pause entre les deux parties d'un service</dd>
     <dt>Dégarage</dt><dd>aller chercher un train garé et le mettre en service</dd>
     <dt>Élément</dt><dd>une rame ; un train en a un ou deux</dd>
     <dt>Glissement</dt><dd>tu laisses ton train à un autre conducteur et tu prends le suivant</dd>
@@ -286,6 +285,6 @@
 </section>
 </main>
 <noscript>Contre-marche B a besoin de JavaScript.</noscript>
-<script defer src="donnees.js?v=a4325d51cc"></script><script defer src="logique.js?v=08a9e8443f"></script><script defer src="app.js?v=9f57ce3a4d"></script>
+<script defer src="donnees.js?v=a4325d51cc"></script><script defer src="logique.js?v=91e211b9d4"></script><script defer src="app.js?v=73b4c2e9d6"></script>
 </body>
 </html>

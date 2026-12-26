@@ -87,25 +87,17 @@ function trajet(br,de,vers,marche,sautees=new Set()){
   return{total:t,roule,stat,pts};
 }
 const ecart=(a,b)=>((b-a)%1440+1440)%1440; // minutes de a vers b, minuit compris
-function typeService(deb,fin,parties){
+function typeService(deb,fin){
   const f=deb+ecart(deb,fin);
-  if(parties===1&&deb>=1380&&f<=1830)return'TN';
+  if(deb>=1380&&f<=1830)return'TN';
   if(f<=810)return deb<390?'A':'B';
-  if(f<=1260)return deb<750?(parties===1?'C':null):deb<840?'D':'E';
+  if(f<=1260)return deb<750?'C':deb<840?'D':'E';
   return f<=1380?'G':f<=1545?'F':'H'; // 23 h 00 = G et 1 h 45 = F, comme les réserves de l'annexe 5
 }
-function journee({a1,b1,a2,b2,veille,parties}){ // RER C 15 ann. 6
-  const P1=ecart(a1,b1),L=[],notes=[];let P=P1,A=P1,C1=null,P2=null;
-  if(parties===2){C1=ecart(b1,a2);P2=ecart(a2,b2);P=P1+P2;A=P1+C1+P2;
-    const c1=P1>390?P1-390:P1>360?0:Math.max(0,P1-330),c2=P2>360?P2-330+P1:Math.max(0,P2-330),cP=Math.max(0,P-480);
-    if(P1>360)notes.push('Ta 1re partie dépasse 6 h : d\'après l\'annexe 6, tu ne fais pas la 2e partie.');
-    if(cP>=c1+c2)L.push(['Présence totale au-delà de 8 h',cP]);else L.push(['1re partie trop longue',c1],['2e partie trop longue',c2]);
-    L.push(['Coupure sous 2 h, comptée double',Math.max(0,120-C1)*2],['Amplitude au-delà de 12 h',A>735?A-727:A>720?(A-720)/2:0]);
-  }else L.push(['Présence au-delà de 6 h 30',Math.max(0,P-390)]);
-  const C2=veille==null?null:ecart(veille,a1);
-  if(C2!=null)L.push(['Repos sous 11 h, compté double',Math.max(0,660-C2)*2]);
-  const lignes=L.filter(l=>l[1]>0);
-  return{P1,P2,C1,C2,P,A,lignes,notes,total:lignes.reduce((s,l)=>s+l[1],0),type:typeService(a1,parties===2?b2:b1,parties)};
+function journee({a1,b1,veille}){ // RER C 15 ann. 6 ; sur la B, un service se fait toujours en une fois
+  const P=ecart(a1,b1),C2=veille==null?null:ecart(veille,a1);
+  const lignes=[['Présence au-delà de 6 h 30',Math.max(0,P-390)],['Repos sous 11 h, compté double',C2==null?0:Math.max(0,660-C2)*2]].filter(l=>l[1]>0);
+  return{P,C2,lignes,total:lignes.reduce((s,l)=>s+l[1],0),type:typeService(a1,b1)};
 }
 function retard(prise,prevue,reelle,we){
   let sup=ecart(prevue,reelle);if(sup>720)sup=0; // plus de 12 h = fini en avance
@@ -261,7 +253,7 @@ function itineraire(A,a,b,t,corr){
 // Minutes entre l'attachement et le quai, minimum des tableaux de service. pris : prise de service -> départ du train que tu conduis.
 // rendu : arrivée du train -> fin de service. va, vient : la marche seule. shortcut: relevé à la main, à refaire si les tableaux changent.
 const ACCES={rem:{pris:10,rendu:7,va:5,vient:4},rob:{pris:10,rendu:10,va:5,vient:6},mpa:{pris:10,rendu:7,va:5,vient:4},den:{pris:9,rendu:6,va:5,vient:4},nor:{pris:18,rendu:15,va:14,vient:12},myc:{pris:18,rendu:15,va:14,vient:12}};
-const moment=s=>{const t=typeService(s[2]%1440,s[3]%1440,1);return'AB'.includes(t)?'matin':'CDE'.includes(t)?'midi':'nuit'};
+const moment=s=>{const t=typeService(s[2]%1440,s[3]%1440);return'AB'.includes(t)?'matin':'CDE'.includes(t)?'midi':'nuit'};
 // Offre du jour (calendrier SIROCCO). null : aucune offre accessible.
 function offreDu(iso){
   const j=new Date(iso+'T12:00').getDay();
@@ -276,17 +268,15 @@ function offreDu(iso){
 // Une demande faite à un conducteur de réserve : points de la RER C 15 qui s'appliquent.
 const CATEG=t=>t==='TN'?'grande nuit':'AB'.includes(t)?'jour':'CDE'.includes(t)?'mixte':'nuit';
 function demande({type,debRes,deb,fin,nature,repos,deja}){
-  const R=[],P=ecart(deb,fin),t=nature==='P'?'A':typeService(deb,fin,1),de=CATEG(type),vers=CATEG(t),rel=m=>(m-180+1440)%1440;
-  const change=nature!=='M'&&de!==vers,plusLong=repos==='v'?rel(deb)+P<rel(debRes)+420:rel(deb)>rel(debRes);
+  const R=[],P=ecart(deb,fin),t=nature==='P'?'A':typeService(deb,fin),de=CATEG(type),vers=CATEG(t),rel=m=>(m-180+1440)%1440;
+  const change=de!==vers,plusLong=repos==='v'?rel(deb)+P<rel(debRes)+420:rel(deb)>rel(debRes);
   if(repos==='l'&&nature==='P'&&de==='jour')R.push(['non','Prévu de jour, tu ne peux pas être mis en préchauffage le lendemain d\'un repos.','03-15']);
-  if(repos==='l'&&nature==='M'&&de==='mixte')R.push(['non','Prévu en mixte, tu ne peux pas être mis en manœuvres spéciales en deux parties le lendemain d\'un repos.','03-15']);
   if(change&&deja)R.push(['non',`Passer de ${de} à ${vers} serait ton deuxième changement de catégorie entre deux repos. Un seul est permis, pour une seule journée.`,'03-15']);
   if(change&&repos!=='n'&&!plusLong)R.push(['non',`Passer de ${de} à ${vers} ${repos==='v'?'la veille':'au retour'} d'un repos n'est permis que si ton absence devient plus longue. Ici elle ne l'est pas.`,'03-15']);
   if(change&&!R.length)R.push(['oui',`Passer de ${de} à ${vers} est permis en cas de nécessité, une seule fois entre deux repos et pour une seule journée.`,'03-15']);
-  if(nature!=='M'&&P>420)R.push(['non',`${Math.floor(P/60)} h ${String(P%60).padStart(2,'0')} de présence : une réserve dure 7 h, un service en une partie 6 h 30 au plus.`,'annexes 1 et 5']);
-  else if(nature!=='M'&&P>390)R.push(['si','Plus de 6 h 30 : possible seulement si tu restes de réserve. Si tu conduis au moins 1 h en ligne, tu dois finir à 6 h 30, sauf si ta première conduite arrive trop tard. Dans ce cas, ce qui dépasse t\'est dû.','03-17']);
-  if(nature==='M')R.push(['si','Seulement si tu es inscrit sur la liste des conducteurs autorisés. La circulaire n\'en cite aucune pour Saint-Rémy. Vérifie les heures dans l\'onglet Droits.','02-02 et 03-12']);
-  const du=nature!=='M'&&!change&&repos!=='n'?reposEcourte(type,repos,0,repos==='v'?fin:deb).du:0;
+  if(P>420)R.push(['non',`${Math.floor(P/60)} h ${String(P%60).padStart(2,'0')} de présence : une réserve dure 7 h, un service 6 h 30 au plus.`,'annexes 1 et 5']);
+  else if(P>390)R.push(['si','Plus de 6 h 30 : possible seulement si tu restes de réserve. Si tu conduis au moins 1 h en ligne, tu dois finir à 6 h 30, sauf si ta première conduite arrive trop tard. Dans ce cas, ce qui dépasse t\'est dû.','03-17']);
+  const du=!change&&repos!=='n'?reposEcourte(type,repos,0,repos==='v'?fin:deb).du:0;
   if(du)R.push(['du',`Ton repos est écourté : ${du} min à te rendre.`,'annexe 7']);
   if(!R.length)R.push(['oui',t===type?'Même type que ta réserve : rien à redire.':`Type ${t}, même catégorie que ta réserve (${de}) : permis.`,'03-09']);
   return R;

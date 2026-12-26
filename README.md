@@ -54,7 +54,7 @@ Les trois montrent la même chose et se mettent à jour toutes seules.
 ## À garder en tête
 
 - **Le Live est une estimation** pour voyageurs, pas un temps alloué. Entre deux gares, la position du train est calculée, ce n'est pas un GPS.
-- **Jamais en conduisant.** L'appli se consulte avant, après ou en coupure.
+- **Jamais en conduisant.** L'appli se consulte avant, après ou en pause.
 - **Les PDF ne sont pas ici.** L'appli explique les règles et les horaires avec ses mots. Les documents restent sur l'intranet RATP, et ce sont eux qui font foi.
 - **Les calculs sont des estimations.** Vérifie avant de réclamer : une note plus récente ou un accord local peut changer un point.
 - **Rien sur toi.** L'appli ne demande ni nom, ni matricule, ni mot de passe. Tes gares restent dans ton téléphone.

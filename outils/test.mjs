@@ -13,7 +13,7 @@ assert.deepEqual(L.ecarte([10,100,100,100,300],30),[10,70,100,130,300]);assert.e
 assert.deepEqual(L.lireTrains({Siri:{ServiceDelivery:{EstimatedTimetableDelivery:[{}]}}}),[]);assert.deepEqual(L.lireItineraires({}),[]);
 assert.equal(L.offreDu('2026-12-26'),'LBSAINES_GF_27');assert.equal(L.offreDu('2028-01-01'),null)}
 /* calculs des onglets Temps et Droits */
-{const h=(a,b=0)=>a*60+b;assert.equal(L.trajet('S',0,1,'C').total,166.8);assert.equal(L.journee({a1:h(5),b1:h(11,50),a2:null,b2:null,veille:null,parties:1}).total,20);
+{const h=(a,b=0)=>a*60+b;assert.equal(L.trajet('S',0,1,'C').total,166.8);assert.equal(L.journee({a1:h(5),b1:h(11,50),veille:null}).total,20);
 const r=L.retard(h(18,30),h(0,50),h(1,15),false);assert.deepEqual([r.sup,r.maj,r.nuit],[25,15,0]);assert.equal(L.reposEcourte('A','v',0,h(13)).du,30);
 assert.equal(L.demande({type:'C',debRes:700,deb:h(11,40),fin:h(19),nature:'L',repos:'n',deja:false})[0][0],'non');
 const a=L.arriverAvant(L.arrets('LBJOCHARLINE_US_27'),'rem','den',600,2);assert.ok(a.arr<=600&&a.dep<a.arr)}

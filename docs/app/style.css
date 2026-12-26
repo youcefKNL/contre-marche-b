@@ -178,8 +178,8 @@ label.coche{display:flex;gap:10px;align-items:center;min-height:44px;font-weight
 .autre{border-top:1px solid var(--trait)}.autre summary{min-height:48px;align-content:center;font-weight:600;color:var(--conduite);cursor:pointer}#compte{border:0;padding:0 16px}#compte .champs{margin:12px 0}
 @media (min-width:720px){#trajet{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:0 16px;align-items:start}#reponse{grid-column:2;grid-row:1/3}#trajet{grid-template-rows:auto 1fr}}
 .trajet ul{grid-column:1/-1;list-style:none;margin:6px 0 2px;padding:0;font-size:.95rem}
-#demandes summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;list-style:none}
-#demandes summary::after{content:"+";font-size:1.4rem;color:var(--doux)}#demandes [open] summary::after{content:"–"}
+#demandes summary,#cas summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;list-style:none}
+#demandes summary::after,#cas summary::after{content:"+";font-size:1.4rem;color:var(--doux)}#demandes [open] summary::after,#cas [open] summary::after{content:"–"}
 .dire{border-left:4px solid var(--conduite);padding:2px 0 2px 12px}
 /* réserve */
 .jour{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;margin:7px 0}
