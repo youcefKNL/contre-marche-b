@@ -13,5 +13,5 @@ export default{async fetch(req,env){
   const H=entetes(env.ORIGINE);if(req.method!=='GET')return new Response('{}',{status:405,headers:H});
   const d=lireDemande(req.url);if(!d)return new Response('{}',{status:400,headers:H});
   const r=await env.MEMOIRE.getByName('ligne-b').demande(d,req.headers.get('cf-connecting-ip')||'');
-  return new Response(r.corps||'{}',{status:r.status,headers:r.recu?{...H,'x-recu':String(r.recu)}:H});
+  return new Response(r.status===204?null:r.corps||'{}',{status:r.status,headers:r.recu?{...H,'x-recu':String(r.recu)}:H});
 }};

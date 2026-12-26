@@ -6,11 +6,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self';connect-src 'self' https://contre-marche-b.contremarcheb.workers.dev;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#eef3f8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b1623" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b1623" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-title" content="Contre-marche B">
 <title>Contre-marche B</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone-180.png">
-<link rel="stylesheet" href="style.css?v=901a7ebbcc">
+<link rel="stylesheet" href="style.css?v=a2b442c97c">
 </head>
 <body>
 <nav aria-label="Rubriques" id="nav"></nav>
@@ -19,7 +19,7 @@
 
 <section id="journee">
   <h1>Une journée type</h1>
-  <p class="doux">Un aller-retour Saint-Rémy / Gare du Nord, phase par phase, avec les temps officiels.</p>
+  <p class="doux">Saint-Rémy, Gare du Nord et retour, phase par phase.</p>
   <div class="carte">
     <svg id="graphe" role="img" aria-label="Graphique de marche d'un exemple d'aller-retour : temps en horizontal, gares en vertical"></svg>
     <div class="lecteur"><button class="btn" id="lire">Lire</button><input type="range" id="temps" min="0" max="1000" value="0" aria-label="Avancer dans le service"></div>
@@ -28,15 +28,14 @@
     <small>Exemple pour comprendre, pas un vrai service : omnibus, marche C, train de 2 éléments garé voie 2. Les documents ne donnent pas les temps au nord de Gare du Nord (SNCF).</small>
   </div>
   <h2>Les limites de ta journée</h2>
-  <p class="doux">Huit règles, à la même échelle. En bleu un maximum, en vert un minimum que tu dois avoir.</p>
+  <p class="doux">Bleu : un maximum. Vert : un minimum qui t'est dû.</p>
   <div class="carte entre" id="limites"></div>
   <p class="src">Source : RER C 15, annexe 1.</p>
 </section>
 
 <section id="services" hidden>
   <div class="choixSv">
-    <h1>Les vrais services</h1>
-    <p class="doux">Choisis ton attachement et un jour, puis touche un service pour voir ta journée heure par heure.</p>
+    <h1>Services</h1>
   </div>
   <div class="grille deux">
     <div class="carte choixSv">
@@ -50,18 +49,20 @@
   </div>
 </section>
 <section id="live" hidden>
-  <div class="titre"><h1>RER B en direct</h1><button class="rond" id="majD" aria-label="Actualiser maintenant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button></div>
-  <p id="pouls" class="doux" hidden><i></i><span></span></p>
+  <div class="titre"><h1>RER B</h1><button class="rond" id="majD" aria-label="Actualiser maintenant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button></div>
+  <p id="pouls" class="pouls" hidden></p><p id="annonce" class="cache" role="status"></p>
+  <div class="carte" id="pause" hidden><p><b>Le direct est en pause</b><br>Personne n'a touché l'écran depuis un moment. Les trains affichés ne bougent plus.</p><button class="btn" id="reprendre">Reprendre</button></div>
   <div id="direct"></div>
   <button class="voir" id="versAller">Mon trajet en temps réel</button>
   <div id="ligneD" hidden>
     <div id="voletBoite"><div class="carte" id="volet"><div class="poignee"></div><div id="voletC"></div></div></div>
     <div class="carte" id="planBoite">
       <div class="teteD"><span><b>La ligne maintenant</b><small id="enRoute"></small></span><button class="lien" id="prochB">Prochains trains</button></div>
-      <div class="seg" id="allerA" role="group" aria-label="Aller à une partie de la ligne"><button data-g="0">Nord</button><button data-g="14">Paris</button><button data-g="26">Sud</button><button data-g="36">Vallée</button></div>
+      <form id="cherche"><label><span class="cache">Suivre une mission</span><input id="code" list="codes" maxlength="6" placeholder="Mission, ex. SOLI48" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn">Suivre</button><datalist id="codes"></datalist><p id="codeNon" class="non" role="alert"></p></form>
+      <div id="allerA"><p class="pouls"></p><div class="seg" role="group" aria-label="Aller à une partie de la ligne"><button data-g="0">Nord</button><button data-g="14">Paris</button><button data-g="26">Sud</button><button data-g="36">Vallée</button></div></div>
       <div class="leg"><span style="--c:var(--forfait)">À l'heure</span><span style="--c:var(--manoeuvre)">En retard</span><span style="--c:var(--alerte)">Trafic coupé</span></div>
       <div id="plan"></div>
-      <small>Touche un train ou une gare. Entre deux gares, la position est calculée avec les heures : ce n'est pas un GPS.</small>
+      <small>La pointe montre le sens du train. Sa position est calculée avec les heures, ce n'est pas un GPS.</small>
     </div>
   </div>
   <p class="doux"><small>Source : Île-de-France Mobilités (PRIM)</small></p>
@@ -69,7 +70,7 @@
 
 <section id="droits" hidden>
   <h1>Combien on te doit</h1>
-  <p class="doux">Entre tes heures réelles. Le calcul reprend les formules de la circulaire RER C 15.</p>
+  <p class="doux">Entre tes heures réelles, le calcul suit la RER C 15.</p>
   <div class="carte" id="calcJour">
     <h2 style="margin-top:0">Ma journée respecte&#8209;t&#8209;elle les règles ?</h2>
     <div class="champs" style="margin:14px 0">
@@ -109,12 +110,12 @@
   <p class="doux">Le texte d'un côté, notre lecture de l'autre. Tu sais ce que tu peux affirmer.</p>
   <div class="carte" id="cas"></div>
   <p class="src"><b>Écrit</b> : c'est dans le texte officiel. <b>Lecture</b> : le texte se discute. <b>Délégué</b> : un accord ou un usage cité par un livret syndical, à faire confirmer avant de t'en servir.</p>
-  <div class="carte"><h3>À ne pas oublier</h3><p style="margin:0">C'est à toi de présenter le décompte, <b>le jour même</b>, sur ton bulletin de conduite. Tu retrouves le temps dû sur ton bulletin mensuel de pointage, colonnes TS et TC. <span class="src">Articles 08-01 et 08-02.</span></p></div>
+  <div class="carte note"><h3>À ne pas oublier</h3><p style="margin:0">C'est à toi de présenter le décompte, <b>le jour même</b>, sur ton bulletin de conduite. Tu retrouves le temps dû sur ton bulletin mensuel de pointage, colonnes TS et TC. <span class="src">Articles 08-01 et 08-02.</span></p></div>
 </section>
 
 <section id="rouler" hidden>
-  <h1>Le temps prévu pour rouler</h1>
-  <p class="doux">Choisis ton trajet. Touche une gare pour la passer sans arrêt : le temps se recalcule.</p>
+  <h1>Temps de parcours</h1>
+  <p class="doux">Touche une gare pour la passer sans arrêt.</p>
   <div class="grille deux">
     <div class="carte">
       <div class="seg" data-seg="branche"><button data-v="S">Saint-Rémy</button><button data-v="R">Robinson</button></div>
@@ -138,7 +139,7 @@
 
 <section id="garer" hidden>
   <h1>Garer et dégarer</h1>
-  <p class="doux">Choisis la gare et la situation : les voies se comparent d'un coup d'œil.</p>
+  
   <div class="carte">
     <div class="seg" data-seg="action"><button data-v="D">Dégarer</button><button data-v="G">Garer</button></div>
     <div class="champs" style="margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
@@ -149,7 +150,7 @@
     <div id="resGare" aria-live="polite"></div>
     <p id="noteGare"></p>
   </div>
-  <div class="carte" style="border-color:var(--manoeuvre)"><h3>Le piège de 2024</h3><p style="margin:0">Depuis mars 2024, les tableaux ne contiennent <b>plus</b> les 3 min de prise de service ni les 2 min de fin de service. Elles ont été retirées à la demande de l'exploitant (21/12/2023). Elles restent dues : il faut les <b>ajouter</b> quand ta manœuvre commence ou finit ton service. <span class="src">NT B 520, pages 5 et 25.</span></p></div>
+  <div class="carte note"><h3>Le piège de 2024</h3><p style="margin:0">Depuis mars 2024, les tableaux ne contiennent <b>plus</b> les 3 min de prise de service ni les 2 min de fin de service. Elles ont été retirées à la demande de l'exploitant (21/12/2023). Elles restent dues : il faut les <b>ajouter</b> quand ta manœuvre commence ou finit ton service. <span class="src">NT B 520, pages 5 et 25.</span></p></div>
   <h2>Ce qui est compté dans chaque opération</h2>
   <div class="grille deux">
     <div class="carte"><h3>Dégarage</h3><ol class="pas"><li><b>Prise de service : 3 min.</b> Émargement et lecture des infos.</li><li><b>Marche jusqu'au train.</b> 0,9 s par mètre, 0,6 s par marche d'escalier.</li><li><b>Vérifications du matériel.</b> Durée fixée après essais.</li><li><b>Manœuvre jusqu'au quai.</b></li><li><b>1 min de service voyageurs</b> si le train repart dans le même sens, sinon un changement de cabine.</li></ol></div>
@@ -189,8 +190,8 @@
 </section>
 
 <section id="reserve" hidden>
-  <h1>Quand tu es de réserve</h1>
-  <p class="doux">Une réserve dure 7 h. Si tu conduis en ligne au moins 1 h, elle passe à 6 h 30 : coche la case pour le voir.</p>
+  <h1>Réserve</h1>
+  <p class="doux">7 h, ou 6 h 30 si tu conduis au moins 1 h en ligne.</p>
   <div class="carte">
     <label>Ma gare d'attachement<select id="rGare"></select></label>
     <label class="coche"><input type="checkbox" id="util">J'ai conduit au moins 1 h en ligne</label>
@@ -285,6 +286,6 @@
 </section>
 </main>
 <noscript>Contre-marche B a besoin de JavaScript.</noscript>
-<script defer src="donnees.js?v=a4325d51cc"></script><script defer src="logique.js?v=91e211b9d4"></script><script defer src="app.js?v=73b4c2e9d6"></script>
+<script defer src="donnees.js?v=a4325d51cc"></script><script defer src="logique.js?v=026e33624c"></script><script defer src="app.js?v=d43acae35f"></script>
 </body>
 </html>

@@ -30,10 +30,17 @@ for(const q of['','../secret','trajet','trajet?de=rem&vers=rem&avant=1&quand=202
 {const M=new Map(),boite={lire:async k=>M.get(k),ecrire:async(k,v)=>M.set(k,v)};let t=H,n=0,etat=200,vue;
 const f=async(url,o)=>{n++;vue=[url,o.headers.apikey];return{ok:etat===200,status:etat,text:async()=>'{"n":'+n+'}'}},R=()=>new Relais('SECRET',boite,{fetch:f,maintenant:()=>t}),r=R(),T=u('trains');
 const P=await Promise.all(Array.from({length:50},()=>r.demande(T)));assert.equal(n,1);assert.ok(P.every(x=>x.status===200&&x.corps==='{"n":1}'));assert.equal(vue[1],'SECRET');assert.ok(!vue[0].includes('SECRET'));
-t+=6e4;await R().demande(T);assert.equal(n,1); // réveil du serveur : pas de nouvelle demande
+t+=5e4;await R().demande(T);assert.equal(n,1); // réveil du serveur : pas de nouvelle demande
 t+=9e4;assert.equal((await r.demande(T)).corps,'{"n":2}');
+/* suivi d'une mission : 30 s, rien de renvoyé si le téléphone l'a déjà, réserve de 300 */
+{const V=u('trains?suivi=1');t+=2e4;assert.equal((await r.demande(V)).corps,'{"n":2}');t+=11e3;const x=await r.demande(V);assert.equal(x.corps,'{"n":3}');assert.equal(M.get('compte:trains').rapides,1);
+ const y=await r.demande(u('trains?suivi=1&depuis='+x.recu));assert.deepEqual([y.status,y.corps],[204,undefined]);n=1;t+=2e5;await r.demande(T);
+ const c={jour:new Date(t).toISOString().slice(0,10)},s=n,neuf=()=>new Relais('S',{lire:async k=>k==='compte:trains'?{...c}:{recu:t-4e4,corps:'v'},ecrire:async()=>{}},{fetch:f,maintenant:()=>t});
+ Object.assign(c,{n:300,rapides:299});assert.notEqual((await neuf().demande(V)).corps,'v');Object.assign(c,{n:300,rapides:300});assert.equal((await neuf().demande(V)).corps,'v');
+ const D=new Relais('S',boite,{fetch:f,maintenant:()=>t}),d=async(n,rapides,h)=>{D.comptes.clear();M.set('compte:trains',{jour:'2026-12-27',n,rapides});return Math.round(await D.duree(T,{max:900,rapides:300},Date.parse('2026-12-27T00:00Z')+h*36e5)/1e3)};
+ assert.deepEqual([await d(0,0,3),await d(100,0,20),await d(599,0,3)],[126,60,180]);n=2}
 t+=3e5;etat=401;assert.equal((await r.demande(T)).corps,'{"n":2}');assert.equal((await r.demande(u('infos'))).status,502);etat=200;
-M.set('compte:trains',{jour:'2026-12-25',n:900});t+=3e5;const avant=n;assert.equal((await r.demande(T)).status,200);assert.equal(n,avant);
+r.comptes.clear();M.set('compte:trains',{jour:'2026-12-25',n:900});t+=3e5;const avant=n;assert.equal((await r.demande(T)).status,200);assert.equal(n,avant);
 const vide=new Relais('S',{lire:async k=>k==='compte:trains'?{jour:'2026-12-25',n:900}:undefined,ecrire:async()=>{}},{fetch:f,maintenant:()=>t});assert.equal((await vide.demande(T)).status,429);
 const tr=i=>u(`trajet?de=rem&vers=den&avant=0&quand=20261226T04${String(i).padStart(2,'0')}00`);let refus=0;for(let i=0;i<15;i++)if((await r.demande(tr(i),'1.2.3.4')).status===429)refus++;assert.equal(refus,3);assert.equal((await r.demande(tr(20),'5.6.7.8')).status,200)}
 /* hors ligne : internet d'abord, sinon la dernière version vue */

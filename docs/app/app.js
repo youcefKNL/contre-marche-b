@@ -15,7 +15,7 @@ $('#nav').innerHTML=ONGLETS.map(([n,d],i)=>`<button data-i="${i}"><svg viewBox="
 for(const S of['#garer','#reserve','#reperes'])$$(S+'>h2').forEach(h=>{const d=document.createElement('details'),t=document.createElement('summary');d.className='pli';h.before(d);while(d.nextSibling&&(d.nextSibling===h||d.nextSibling.nodeName!=='H2'))d.append(d.nextSibling);t.append(h);d.prepend(t);d.open=!!d.querySelector('#verif')});
 function ouvre(){const[h,no]=location.hash.slice(1).split('/'),k=Math.max(0,ONGLETS.findIndex(o=>h in o[2])),G=ONGLETS[k][2],id=h in G?h:'services',N=$('#sousNav');dernier[k]=id;
   $$('main>section').forEach(s=>s.hidden=s.id!==id);$$('#nav button').forEach((b,i)=>i===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  N.hidden=Object.keys(G).length<2;N.innerHTML=Object.entries(G).map(([c,n])=>`<button data-id="${c}" ${c===id?'aria-current="page"':''}>${n}</button>`).join('');
+  $('#nav').style.setProperty('--i',k);N.hidden=Object.keys(G).length<2;N.innerHTML=Object.entries(G).map(([c,n])=>`<button data-id="${c}" ${c===id?'aria-current="page"':''}>${n}</button>`).join('');
   scrollTo(0,0);if(id==='services')ouvreSv(no);if(id==='aller')maj.sens();if(id==='journee')dessine();else pause()}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=dernier[b.dataset.i]};
 $('#sousNav').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.id;requestAnimationFrame(()=>setTimeout(()=>$('#sousNav [aria-current]')?.focus({preventScroll:true})))}};
@@ -135,6 +135,8 @@ const vraies=s=>FICHES.map(([n,,pic],i)=>s[5][i]?bouton(`${pdf(i)}#page=${s[5][i
 // Documents de référence, sur l'intranet RATP (numéro du document, vérifié le 25 décembre 2026).
 const GUEPARD='https://guepard.ratp.net/OTCS/llisapi.dll/Open/',DOCS={c15:[2445296,'regle','RER C 15','Conditions d\'utilisation'],b520:[2467330,'garage','NT B 520','Garage et dégarage'],d040:[2451325,'chrono','DIR 040','Calcul des temps'],r033:[2451359,'materiel','REC 033','Temps des matériels'],s206:[2657217,'parcours','SPF 206','Temps de parcours'],s454:[24487543,'ecran','SPF 454','SAE+ et conducteurs']};
 for(const[e,L]of Object.entries({journee:'c15 d040 b520 s206',rouler:'s206',garer:'b520 d040 r033',aller:'c15',droits:'c15',reserve:'c15 d040',reperes:'c15 b520 d040 r033 s206 s454'}))$('#'+e).insertAdjacentHTML('beforeend',`<div class="officiels"><h2>${L.includes(' ')?'Les documents officiels':'Le document officiel'}</h2><div class="vraies">${L.split(' ').map(k=>{const[n,pic,t,d]=DOCS[k];return bouton(GUEPARD+n,pic,t,d)}).join('')}<small>PDF sur l'intranet RATP, avec ton identification.</small></div></div>`);
+// Une mission de ton service du jour, pas encore finie, se suit depuis la gare où tu la prends.
+const suivable=x=>estTrain(x.nom)&&$('#dateSv').value===jourService()&&(Date.now()-new Date(jourService()+'T00:00'))/6e4<x.b;
 function montre(){const s=listeSv().find(s=>s[0]===sv),F=$('#ficheSv');
   $$('#listeSv button').forEach(b=>large.matches&&b.dataset.n===sv?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   if(!s)return F.innerHTML='<button class="retourSv">‹ Tous les services</button><p class="vide">Aucun service à montrer pour ce choix.</p>';
@@ -143,7 +145,7 @@ function montre(){const s=listeSv().find(s=>s[0]===sv),F=$('#ficheSv');
     <div class="chiffres"><div style="--c:var(--encre)"><b class="num">${hm(p)}</b><small>au travail</small></div><div class="t-conduite"><b class="num">${hm(c)}</b><small>à conduire</small></div><div class="t-attente"><b class="num">${hm(p-c)}</b><small>autre chose</small></div></div>
     <div class="empile" aria-hidden="true">${S.map(x=>`<i class="t-${x.type}" style="flex:${x.b-x.a}"></i>`).join('')}</div>
     <div class="vraies" role="group" aria-label="Vraies fiches du service">${vraies(s)}</div><p id="apercu" role="status"></p>
-    <ol id="etapes">${S.map((x,i)=>{const[t,d]=etape(x,i,S);return`<li class="t-${x.type}" style="--m:${x.b-x.a};--i:${i}"><span class="q num">${heure(x.a)}</span><div class="bloc"><b>${t}</b><small class="doux">${d}</small>${x.type==='conduite'?`<div class="live" data-i="${i}"></div>`:''}</div></li>`}).join('')}<li class="fin" style="--i:${S.length}"><span class="q num">${heure(s[3])}</span><b>Tu as fini</b></li></ol>
+    <ol id="etapes">${S.map((x,i)=>{const[t,d]=etape(x,i,S);return`<li class="t-${x.type}" style="--m:${x.b-x.a};--i:${i}"><span class="q num">${heure(x.a)}</span><div class="bloc"><b>${t}</b><small class="doux">${d}</small>${x.type==='conduite'?`<div class="live" data-i="${i}"></div>${suivable(x)?`<button class="lien" data-suivre="${x.nom}" data-de="${x.de}">Suivre en direct</button>`:''}`:''}</div></li>`}).join('')}<li class="fin" style="--i:${S.length}"><span class="q num">${heure(s[3])}</span><b>Tu as fini</b></li></ol>
     ${codes.length?`<p class="src">${codes.join(', ')} : écrit ainsi dans le tableau. Le sens n'est donné dans aucun document consulté, demande-le à la répartition.</p>`:''}${S.some(x=>x.type==='manoeuvre')?`<p class="src">Position du train garé : elle est dans les fiches, sur l'intranet.</p>`:''}<p class="src">Tableau de présence et fiche horaire ${offreDu($('#dateSv').value)}.</p>`;F.scrollTop=0;peintTrains()}
 // Téléphone : la liste, puis la fiche en plein écran (retour du téléphone compris). Grand écran : les deux côte à côte.
 function ouvreSv(no){const ouverte=!!no&&!large.matches,avant=$('#services').classList.contains('ouverte');
@@ -156,7 +158,7 @@ const decale=n=>{const d=new Date(($('#dateSv').value||'2027-01-04')+'T12:00Z');
 $('#hier').onclick=()=>decale(-1);$('#demain').onclick=()=>decale(1);
 $('#catSv').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.v;site();$(`#catSv [data-v="${cat}"]`).focus()}};
 $('#listeSv').onclick=e=>{const b=e.target.closest('button');if(!b)return;sv=b.dataset.n;if(large.matches)montre();else{defil=scrollY;location.hash='services/'+encodeURIComponent(sv)}};
-$('#ficheSv').onclick=e=>{if(e.target.closest('.retourSv'))location.hash='services'};
+let aSuivre=null;$('#ficheSv').onclick=e=>{const b=e.target.closest('[data-suivre]');if(b){aSuivre=[b.dataset.suivre,GARES_P.find(g=>GARES_LIVE[b.dataset.de]?.test(g))];location.hash='live'}else if(e.target.closest('.retourSv'))location.hash='services'};
 
 /* direct : trains du jour et infos trafic. Le serveur garde la clé et partage les réponses entre tous les téléphones. */
 const SERVEUR=['localhost','127.0.0.1'].includes(location.hostname)?'':'https://contre-marche-b.contremarcheb.workers.dev',esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -193,90 +195,135 @@ const yG=g=>(RANG.get(g)+.5)*HP;
 // Abscisse de la voie d'une branche à la hauteur y : elle rejoint le tronc sur la hauteur d'une gare.
 function xV(k,y){const a=k<2?((FOURCHE_N+.5)*HP-y)/HP:k>2?(y-(FOURCHE_S+.5)*HP)/HP:0,u=Math.min(1,Math.max(0,a));return X0+(XB[k]-X0)*u*u*(3-2*u)}
 const troncon=(a,b)=>BLOC.get(a)===2?BLOC.get(b):BLOC.get(a);
-function dessinePlan(coupees){HP=large.matches?34:44;const P=$('#plan');LN=Math.min(230,P.clientWidth-92-(innerWidth<360?96:104));X0=LN+36;XB=[LN+54,LN+18,X0,LN+18,LN+54];P.style.setProperty('--n',LN+'px');
+const voie=(a,b,y=yG(a))=>Array.from({length:13},(_,j)=>{const z=y+(yG(b)-y)*j/12;return`${j?'L':'M'}${xV(troncon(a,b),z).toFixed(1)} ${z.toFixed(1)}`}).join('');
+function dessinePlan(coupees){HP=large.matches?34:44;const P=$('#plan');LN=Math.min(230,P.clientWidth-84-(innerWidth<360?105:118));X0=LN+36;XB=[LN+54,LN+18,X0,LN+18,LN+54];P.style.setProperty('--n',LN+'px');
   const seg=[];for(const k of[0,1,2,3,4]){const L=[...(k>2?['Bourg-la-Reine']:[]),...LIGNE_LIVE[k][1],...(k<2?['Aulnay-sous-Bois']:[])];
-    L.slice(1).forEach((b,i)=>{const a=L[i],y=yG(a),d=yG(b)-y;let c='';for(let j=0;j<=12;j++)c+=`${j?'L':'M'}${xV(k,y+d*j/12).toFixed(1)} ${(y+d*j/12).toFixed(1)}`;seg.push([c,coupees.has(a)||coupees.has(b)?' coupe':''])})}
+    L.slice(1).forEach((b,i)=>{const a=L[i];seg.push([voie(a,b),coupees.has(a)||coupees.has(b)?' coupe':''])})}
   const bouts=new Set(['Saint-Rémy-lès-Chevreuse','Robinson','Mitry - Claye','Aéroport Charles de Gaulle Terminal 3-4-5-6 TGV','Aulnay-sous-Bois','Bourg-la-Reine','Paris Gare du Nord']);
-  return`<svg aria-hidden="true"><g></g>${[...seg].sort((a,b)=>!!a[1]-!!b[1]).map(([d,c])=>`<path class="rail${c}" d="${d}"/>`).join('')}${GARES_P.map(g=>`<circle class="${coupees.has(g)?'coupe':''}" cx="${xV(BLOC.get(g),yG(g))}" cy="${yG(g)}" r="${bouts.has(g)?7.5:5}"/>`).join('')}</svg>`
+  return`<svg aria-hidden="true"><g></g>${[...seg].sort((a,b)=>!!a[1]-!!b[1]).map(([d,c])=>`<path class="rail${c}" d="${d}"/>`).join('')}<path class="routeR"/>${GARES_P.map(g=>`<circle class="${coupees.has(g)?'coupe':''}" cx="${xV(BLOC.get(g),yG(g))}" cy="${yG(g)}" r="${bouts.has(g)?7.5:5}"/>`).join('')}</svg>`
     +GARES_P.map((g,i)=>`<button class="gare${bouts.has(g)?' bout':''}${coupees.has(g)?' coupe':''}" data-gare="${g}" style="top:${i*HP}px">${nomLive(g)}${coupees.has(g)?`<small>${coupees.get(g)}</small>`:''}</button>`).join('')}
-const TRAIN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PIC.materiel}"/></svg>`,ICI=`<i class="picT">${TRAIN}</i>`;
+const TRAIN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PIC.materiel}"/></svg>`,GOUTTE='M-8.4-7.1L0-17 8.4-7.1A11 11 0 1 1-8.4-7.1z',BEC=`<svg class="bec" viewBox="-20 -24 40 44" aria-hidden="true">${['tour','bord','fond'].map(k=>`<path class="${k}" d="${GOUTTE}"/>`).join('')}</svg>`; // rond et pointe d'un seul tenant : le contour fait tout le tour
 // À l'entrée d'une branche dessinée plus loin, le train reste près de l'une de ses deux gares, jamais en face d'une gare de l'autre branche.
 function lieuTrain(e){const C=chemin(e.de,e.vers),n=C.length-1,f=e.part*n,i=Math.min(n-1,Math.floor(f)),a=C[Math.max(0,i)],b=C[Math.max(0,i)+1]||a,u=n?f-i:0,d=yG(b)-yG(a),y=Math.abs(d)<=HP?yG(a)+d*u:u<.5?yG(a)+Math.sign(d)*HP*u:yG(b)-Math.sign(d)*HP*(1-u);return{y,x:xV(troncon(a,b),y),entre:n&&e.part?[a,b]:null}}
+// Le chemin qu'il reste à la mission suivie jusqu'à ta relève ; le reste du plan s'efface.
+function traceR(e){const S=etatSuivi(),ok=S&&['roule','quai','avenir'].includes(S.etat),P=$('#plan');P.classList.toggle('suivi',!!S?.x);
+  $$('#plan .gare').forEach(b=>b.classList.toggle('rel',!!S?.x&&b.dataset.gare===suivre.gare));$$('#plan circle').forEach((c,i)=>c.classList.toggle('rel',!!S?.x&&GARES_P[i]===suivre.gare));
+  let d='';if(ok&&S.etat!=='quai'){const de=e?e.entre?.[0]||e.de:S.depart.gare,C=chemin(de,suivre.gare);d=C.slice(1).map((b,i)=>voie(C[i],b,i||!e?.entre?undefined:e.y)).join('')}
+  $('#plan .routeR').setAttribute('d',d)}
 // Chaque seconde : les trains glissent, les étiquettes s'écartent si elles se touchent.
 function avance(){const E=enLigne(trains,Date.now(),recu).filter(e=>RANG.has(e.de)&&RANG.has(e.vers)).map(e=>({...e,...lieuTrain(e)})).sort((a,b)=>a.y-b.y||(a.nom<b.nom?-1:1)),vus=new Set(),cotes=ecarte(E.map(e=>e.y),30);
   for(const k of['N','S']){const M=E.filter(e=>e.sens===k),Y=ecarte(M.map(e=>e.y),24);M.forEach((e,i)=>e.y=Math.min(e.y+10,Math.max(e.y-10,Y[i])))} // jamais loin de sa vraie place
+  traceR(E.find(e=>e.nom===choix.train));
   $('#enRoute').textContent=`${E.length} trains en ligne`;
   E.forEach((e,i)=>{vus.add(e.nom);let o=trainsP.get(e.nom);
-    if(!o){const b=document.createElement('button');b.dataset.train=e.nom;b.innerHTML=`<i>${TRAIN}</i><span></span>`;o={b,i:b.firstChild,s:b.lastChild,l:document.createElementNS('http://www.w3.org/2000/svg','path')};$('#plan>svg>g').append(o.l);trainsP.set(e.nom,o);$('#plan').append(b)}
-    const cote=cotes[i],x=e.x+(e.sens==='N'?-11:11),tard=e.retard>=2,txt=`<svg viewBox="0 0 24 24"><path d="${e.sens==='N'?'M5 15l7-7 7 7':'M5 9l7 7 7-7'}"/></svg>`+esc(e.nom)+(tard?`<b>+${e.retard}</b>`:'');o.l.setAttribute('class',`lien2${tard?' tard':''}${choix.train===e.nom?' vu':''}`);o.l.setAttribute('d',`M${x.toFixed(1)} ${e.y.toFixed(1)}L${LN+80} ${cote.toFixed(1)}H${LN+92}`);
+    if(!o){const b=document.createElement('button');b.dataset.train=e.nom;b.innerHTML=`<i class="${e.sens}">${BEC}${TRAIN}</i><span></span>`;o={b,i:b.firstChild,s:b.lastChild,l:document.createElementNS('http://www.w3.org/2000/svg','path')};$('#plan>svg>g').append(o.l);trainsP.set(e.nom,o);$('#plan').append(b)}
+    const cote=cotes[i],x=e.x+(e.sens==='N'?-11:11),tard=e.retard>=2,txt=`<svg viewBox="0 0 24 24"><path d="${e.sens==='N'?'M5 15l7-7 7 7':'M5 9l7 7 7-7'}"/></svg>`+esc(e.nom)+(tard?`<b>+${e.retard}</b>`:'');o.l.setAttribute('class',`lien2${tard?' tard':''}${choix.train===e.nom?' vu':''}`);o.l.setAttribute('d',`M${x.toFixed(1)} ${e.y.toFixed(1)}L${LN+74} ${cote.toFixed(1)}H${LN+84}`);
     o.b.className='train'+(tard?' tard':'');o.b.style.transform=`translateY(${e.y.toFixed(1)}px)`;o.i.style.transform=`translateX(${x.toFixed(1)}px)`;o.s.style.transform=`translateY(${(cote-e.y).toFixed(1)}px)`;
     if(o.txt!==txt){o.txt=txt;o.s.innerHTML=txt}
     const dit=`Train ${e.nom} vers ${nomLive(e.fin)}, ${tard?`${e.retard} min de retard`:'à l\'heure'}, ${e.entre?`entre ${nomLive(e.entre[0])} et ${nomLive(e.entre[1])}`:nomLive(e.de)}`;if(o.dit!==dit){o.dit=dit;o.b.setAttribute('aria-label',dit)}
     o.b.setAttribute('aria-pressed',choix.train===e.nom)});
   for(const[n,o]of trainsP)if(!vus.has(n)){trainsP.delete(n);o.l.remove();o.b.classList.add('part');setTimeout(()=>o.b.remove(),300)}}
+// Suivi d'une mission : celle que tu touches, tapes, ou lances depuis ton service.
+let suivre=null,vite=false,endormi=false,geste=Date.now(),verrou=null;
+const gareAMoi=()=>{try{const g=localStorage.getItem('gareReleve');if(RANG.has(g))return g}catch{}return'Saint-Rémy-lès-Chevreuse'};
+function etatSuivi(){if(!suivre)return null;const x=trains?.find(x=>x.nom===suivre.nom&&x.arrets.length);if(x)suivre.gare||=gareReleve(x,gareAMoi());return{x,...etatReleve(x,suivre.gare,Date.now(),recu)}}
+// Heure du premier parcours de cette mission dans les tableaux du jour.
+function prevue(nom){let m=null;for(const L of Object.values(SERVICES[offreDu(jourService())]||{}))for(const s of L)for(const x of decoupe(s))if(x.type==='conduite'&&x.nom===nom&&(!m||x.a<m.a))m=x;return m}
+const RADIO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.5v1M12 13v8"/><path class="onde" d="M8.500 15a5 5 0 1 1 7 0M5.500 18a9.500 9.500 0 1 1 13 0"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+function voyant(){const s=(Date.now()-recu)/1e3,[k,t]=endormi?['pause','EN PAUSE']:panne||s>300?['non','PAS DE NOUVELLES']:s>75?[suivre||s>180?'vieux':'moyen',`IL Y A ${Math.floor(s/60)} MIN`]:['ok','EN DIRECT'];return`<span class="voyant v-${k}">${endormi?PAUSE:RADIO}${t}</span>`}
+function peintReleve(S){if(endormi)return'<div class="dirV"><b>Suivi en pause</b>Touche Reprendre pour revoir l\'heure d\'arrivée.</div>';const g=suivre.gare&&nomLive(suivre.gare),et=[S.reel&&heureDe(S.reel),S.voie&&`voie ${esc(S.voie)}`].filter(Boolean).join(', '),tard=S.retard>=2?` <span class="tard">${S.retard} min de retard</span>`:S.retard!=null?', à l\'heure':'',p=suivre.prevu,
+  avant=p&&(Date.now()-new Date(jourService()+'T00:00'))/6e4<p.a+15;
+  const[t,d]={roule:()=>[S.min?`<small>${g} dans </small>${hm(S.min)}`:`<small>${g} </small>Elle arrive`,et+tard],quai:()=>[`À quai : ${g}`,(et||'Voie non indiquée')+tard],
+    avenir:()=>['Pas encore partie',`Départ ${nomLive(S.depart.gare)} : ${heureDe(S.depart.reel)}.${S.depart.gare===suivre.gare?'':`<br>${g} : ${et}`}${tard}`],
+    passe:()=>[`${g} : ${S.fin?'arrivée':'partie'} à ${heureDe(S.reel)}`,'Suivi terminé.'],
+    supprime:()=>S.jusqua?[`S'arrête avant ${g}`,`Terminus avancé : ${nomLive(S.jusqua)}. Demande ce que tu dois faire.`]:S.saute?[`Ne dessert pas ${g}`,'Choisis une autre gare de relève, ou demande ce que tu dois faire.']:['Mission supprimée','Demande ce que tu dois faire.'],
+    perdu:()=>['Pas de nouvelles de ce train',S.vu?`Dernière gare passée : ${nomLive(S.vu.gare)}, ${heureDe(S.vu.reel)}.`:'Son départ n\'est pas confirmé.'],
+    absent:()=>avant?['Pas encore annoncée',`Prévue à ${heure(p.a)}${p.de?`, départ ${ouLieu(p.de)}`:''}. Je continue de la chercher.`]:['Absente du direct',p?`Elle était prévue à ${heure(p.a)}.`:'Vérifie le code. Je continue de la chercher.']}[S.etat]();
+  return`<div class="dirV ${S.etat}${S.etat==='quai'||S.min<=5&&S.etat==='roule'?' proche':''}"><b class="num">${t}</b>${d}</div>`}
+// 5 min puis 2 min avant, à quai, ou supprimée : le téléphone vibre (Android) et la phrase est lue aux lecteurs d'écran.
+function alerte(S){if(!S)return;const p=S.etat==='roule'?S.min<=2?'2':S.min<=5?'5':'':S.etat,avant=suivre.palier;suivre.palier=p;
+  if(avant==null||avant===p||!['5','2','quai','supprime'].includes(p)||avant==='2'&&p==='5')return;
+  navigator.vibrate?.(p==='5'?200:[250,120,250]);const t=document.createElement('template');t.innerHTML=peintReleve(S);$('#annonce').textContent=`${suivre.nom}. ${t.content.querySelector('b').textContent}`}
+// L'écran reste allumé pendant l'approche, sinon le téléphone se met en veille et le suivi s'arrête.
+async function veille(on){if(on&&!verrou&&navigator.wakeLock){verrou=true;try{const v=await navigator.wakeLock.request('screen');verrou=v;v.onrelease=()=>verrou=null}catch{verrou=false;setTimeout(()=>verrou=null,3e4)}}else if(!on&&verrou?.release)verrou.release()}
+function metPause(v){if(!v)geste=Date.now();if(endormi===v)return;endormi=v;$('#pause').hidden=!v;$('#live').classList.toggle('enPause',v);$('#planBoite').inert=v;if(v)$('#annonce').textContent='Le direct est en pause.';else charge();peintPouls();if(trains)peintVolet()}
+const peintPouls=()=>{const v=recu?voyant():'';$$('.pouls').forEach(P=>{if(P.dataset.v!==v){P.dataset.v=v;P.innerHTML=v}});$('#pouls').hidden=!recu||!$('#ligneD').hidden};
 function peintVolet(){const t=Date.now(),V=$('#volet');let h;if(!large.matches&&!V.classList.contains('flotte'))return;
   if(choix.train){const T=trains.find(x=>x.nom===choix.train),e=enLigne(trains,t,recu).find(x=>x.nom===choix.train&&RANG.has(x.de)&&RANG.has(x.vers));
-    if(!T)h=`<button class="fermeV" aria-label="Fermer">×</button><h2 tabindex="-1">${esc(choix.train)}</h2><p class="vide">Ce train n'est plus dans le direct.</p>`;
-    else{const l=e&&lieuTrain(e),i0=e?T.arrets.findIndex(c=>c.gare===e.de):T.arrets.findLastIndex(c=>c.passe),g=e?.glisse||0;
+    const tete=`<button class="fermeV" aria-label="Arrêter de suivre">×</button><h2 tabindex="-1">${esc(choix.train)} ${voyant()}</h2>${peintReleve(etatSuivi())}`;if(!T)h=`<div class="teteV">${tete}</div>`;
+    else{const ici=`<i class="picT ${sensLive(T.arrets)}">${BEC}${TRAIN}</i>`,l=e&&lieuTrain(e),i0=e?T.arrets.findIndex(c=>c.gare===e.de):T.arrets.findLastIndex(c=>c.passe),g=e?.glisse||0;
       const A=T.arrets.slice(Math.max(0,i0)).map((c,i)=>{const la=e&&!i,passe=c.passe||la&&!e.quai;
-        return`<li class="${c.sup?'non':passe?'passe':la?'ici':''}"><span class="num">${heureDe(c.reel+(la||c.passe||c.sup?0:g))}</span><b>${nomLive(c.gare)}</b><small>${passe?'passé':c.sup?'supprimé':la?`à quai${ICI}`:c.voie?`voie ${esc(c.voie)}`:''}</small></li>`});
+        return`<li class="${c.sup?'non':passe?'passe':la?'ici':''}${c.gare===suivre?.gare?' rel':''}"><span class="num">${heureDe(c.reel+(la||c.passe||c.sup?0:g))}</span><b>${nomLive(c.gare)}</b><small>${passe?'passé':c.sup?'supprimé':la?`à quai${ici}`:c.voie?`voie ${esc(c.voie)}`:''}</small></li>`});
       if(l?.entre){const C=chemin(e.de,e.vers),G=T.arrets.slice(Math.max(0,i0)).map(c=>c.gare); // gares traversées, sans heure dans le direct
         C.forEach((x,k)=>{if(!G.includes(x)){const p=G.indexOf(C[k-1])+1;G.splice(p,0,x);A.splice(p,0,`<li class="passe"><span></span><b>${nomLive(x)}</b><small></small></li>`)}});
-        A.splice(G.indexOf(l.entre[0])+1,0,`<li class="ici"><span></span><b>Le train est ici</b><small>${ICI}</small></li>`)}
+        A.splice(G.indexOf(l.entre[0])+1,0,`<li class="ici"><span></span><b>Le train est ici</b><small>${ici}</small></li>`)}
       if(sensLive(T.arrets)==='N')A.reverse(); // même sens que le plan : le nord en haut
-      h=`<div class="teteV"><button class="fermeV" aria-label="Fermer">×</button><h2 tabindex="-1">${esc(T.nom)}</h2><p>${e?`Vers <b>${nomLive(e.fin)}</b><br>${l.entre?`Entre ${nomLive(l.entre[0])} et ${nomLive(l.entre[1])}`:`${e.quai?'À quai à':'À'} ${nomLive(e.de)}${e.tenu?` depuis ${heureDe(e.depuis)}`:''}`}<br><b class="${e.retard>=2?'tard':'ok'}">${e.retard>=2?`${e.tenu?'Au moins ':''}${hm(e.retard)} de retard`:'À l\'heure'}</b>`:'Arrivé, ou plus de nouvelles depuis 10 min.'}</p></div>
-      <ul class="arretsT">${A.join('')}</ul>`}}
+      h=`<div class="teteV">${tete}<label class="relV">Relève à<select id="gareR">${T.arrets.filter(c=>!c.passe||c.quai||c.gare===suivre.gare).map(c=>`<option value="${esc(c.gare)}" ${c.gare===suivre.gare?'selected':''}>${nomLive(c.gare)}</option>`).join('')}</select></label>
+      ${e?`<p class="ouV">Vers <b>${nomLive(e.fin)}</b>. ${l.entre?`Entre ${nomLive(l.entre[0])} et ${nomLive(l.entre[1])}`:`${e.quai?'À quai à':'À'} ${nomLive(e.de)}${e.tenu?` depuis ${heureDe(e.depuis)}`:''}`}.</p>`:''}</div>
+      <ul class="arretsT">${A.join('')}</ul><small>Heures estimées, garde une marge pour ta relève.</small>`}}
   else{const P=prochains(trains,choix.gare,t,recu);
     const un=p=>{const m=Math.max(0,Math.floor((p.reel-t)/6e4));return`<li><b class="num ${p.sup?'non':''}">${p.sup?'Supprimé':p.quai?'À quai':m?`${m} min`:'Imminent'}</b><span><b>${p.arrivee?'Terminus ici':nomLive(p.fin)}</b><small>${heureDe(p.reel)}, ${esc(p.nom)}${p.voie?`, voie ${esc(p.voie)}`:''}${p.court?', train court':''}${!p.sup&&p.retard>=2?`<br><span class="tard">${p.retard} min de retard</span>`:''}</small></span></li>`};
     h=`<button class="fermeV gareV" aria-label="Fermer">×</button><h2 tabindex="-1">Prochains trains</h2><label>Gare<select id="gareL">${LIGNE_LIVE.map(([b,L])=>`<optgroup label="${b}">${L.map(g=>`<option value="${g}" ${g===choix.gare?'selected':''}>${nomLive(g)}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <div class="sensD">${[['N','Vers le nord'],['S','Vers le sud']].map(([k,n])=>{const L=P.filter(p=>p.sens===k).slice(0,3);return`<div><h3>${n}</h3>${L.length?`<ul class="proch">${L.map(un).join('')}</ul>`:'<p class="vide">Aucun train annoncé.</p>'}</div>`}).join('')}</div>`}
+  // Liste des gares ouverte : on rafraîchit autour, sans la refermer.
+  if(document.activeElement?.id==='gareR'&&V.dataset.c===JSON.stringify(choix)){const t=document.createElement('template');t.innerHTML=h;if(t.content.querySelector('#gareR')){for(const q of['.voyant','.dirV','.ouV','.arretsT']){const a=V.querySelector(q),b=t.content.querySelector(q);if(a&&b)a.replaceWith(b)}return}}
   if(V.dataset.h===h||document.activeElement?.id==='gareL'&&V.dataset.c===JSON.stringify(choix))return;V.dataset.h=h;V.dataset.c=JSON.stringify(choix);$('#voletC').innerHTML=h}
 let traceP='';
 function peintLigne(){const ok=trains&&Date.now()-recu<6e5;$('#ligneD').hidden=!ok;if(!ok||$('#live').hidden)return;
   const c=garesCoupees(trains,Date.now(),infos||[]),cle2=large.matches+$('#plan').clientWidth+[...c].join();
   if(cle2!==traceP){traceP=cle2;trainsP.clear();$('#plan').innerHTML=dessinePlan(c);$('#plan').style.height=GARES_P.length*HP+'px'}
-  $$('#plan .gare').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gare===choix.gare));avance();peintVolet();repere()}
+  $$('#plan .gare').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gare===choix.gare));{const o=trains.map(x=>x.nom).sort().map(n=>`<option>${esc(n)}</option>`).join('');if($('#codes').innerHTML!==o)$('#codes').innerHTML=o}avance();peintVolet();repere()}
 // Sur téléphone, le volet monte du bas ; sur grand écran, il reste à côté du plan.
-function choisit(c,flotte){choix=c;const V=$('#volet');if(c.gare)try{localStorage.setItem('gareLive',c.gare)}catch{}
-  if(flotte!=null&&!large.matches&&flotte!==V.classList.contains('flotte'))V.classList.toggle('flotte',flotte)
-  document.activeElement?.id==='gareL'&&V.removeAttribute('data-c');peintLigne();const ici=c.train&&V.querySelector('.ici');V.scrollTop=ici?ici.offsetTop+ici.offsetHeight*2-V.clientHeight:0}
+function choisit(c,flotte){choix=c.train?{train:c.train}:c;if(!c.train)suivre=null;else if(suivre?.nom!==c.train)suivre={nom:c.train,gare:c.releve,prevu:prevue(c.train)};const V=$('#volet');if(c.gare)try{localStorage.setItem('gareLive',c.gare)}catch{}
+  if(flotte!=null&&!large.matches&&flotte!==V.classList.contains('flotte')){V.classList.toggle('flotte',flotte);if(flotte)V.classList.remove('haute')}
+  document.activeElement?.id==='gareL'&&V.removeAttribute('data-c');peintLigne();const ici=c.train&&V.querySelector('.ici');V.scrollTop=ici&&innerHeight>480?ici.offsetTop+ici.offsetHeight*2-V.clientHeight:0}
 let rendre=null;
-$('#plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;rendre=b;choisit(b.dataset.train?{train:b.dataset.train}:{gare:b.dataset.gare},true);$('#volet h2').focus({preventScroll:true});
-  if(!large.matches){const d=(b.querySelector('span')||b).getBoundingClientRect().bottom-(innerHeight-$('nav').offsetHeight-$('#volet').offsetHeight-16);if(d>0)scrollBy({top:d,behavior:calme?'auto':'smooth'})}};
+// Le train ou la gare choisis restent visibles au-dessus du volet.
+function degage(b){const r=(b.querySelector('span')||b).getBoundingClientRect(),bas=innerHeight-(large.matches?20:$('#volet').offsetHeight+16),haut=hautPlan();if(r.top<haut||r.bottom>bas)scrollBy({top:r.top<haut||r.bottom-bas>300?r.top-haut-60:r.bottom-bas,behavior:calme?'auto':'smooth'})}
+$('#plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;rendre=b;choisit(b.dataset.train?{train:b.dataset.train}:{gare:b.dataset.gare},true);$('#volet h2').focus({preventScroll:true});if(!large.matches)degage(b)};
+const suit=(nom,gare)=>{choisit({train:nom,releve:gare},true);$('#volet h2')?.focus({preventScroll:true});const o=trainsP.get(nom);if(o)degage(o.b)};
+matchMedia('(orientation:portrait)').onchange=()=>setTimeout(()=>{const o=suivre&&trainsP.get(suivre.nom);if(o)degage(o.b)},400); // téléphone tourné : le train suivi reste en vue
+$('#cherche').onsubmit=e=>{e.preventDefault();const n=$('#code').value.trim().toUpperCase(),ok=estTrain(n);$('#codeNon').textContent=ok?'':'Un code de mission a 4 lettres et 2 chiffres, comme SOLI48.';if(ok){rendre=$('#code');$('#code').blur();suit(n)}};
 const gareGardee=()=>{try{const g=localStorage.getItem('gareLive');if(RANG.has(g))return g}catch{}return'Saint-Rémy-lès-Chevreuse'};
 $('#prochB').onclick=e=>{rendre=e.target;choisit({gare:choix.gare||gareGardee()},true);$('#volet h2').focus({preventScroll:true})};
 const fermeVolet=()=>{choisit({gare:choix.gare||gareGardee()},false);rendre?.isConnected&&rendre.focus({preventScroll:true})};
-$('#volet').onclick=e=>{if(e.target.closest('.fermeV'))fermeVolet()};$('#volet').onchange=e=>{if(e.target.id==='gareL'){choisit({gare:e.target.value});$('#gareL').focus({preventScroll:true})}};
+$('#volet').onclick=e=>{if(e.target.closest('.fermeV'))fermeVolet()};$('#volet').onchange=e=>{if(e.target.id==='gareL'){choisit({gare:e.target.value});$('#gareL').focus({preventScroll:true})}
+  if(e.target.id==='gareR'){suivre.gare=e.target.value;delete suivre.palier;try{localStorage.setItem('gareReleve',suivre.gare)}catch{}e.target.blur();avance();peintVolet()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#live').hidden&&(choix.train||$('#volet').classList.contains('flotte')))fermeVolet()});
-// Le volet suit le doigt vers le bas ; lâché assez loin ou assez vite, il se ferme.
-{const V=$('#volet');let g=null;const fin=e=>{if(!g)return;const d=g.d,vite=d/Math.max(1,e.timeStamp-g.t);g=null;V.style.transition=V.style.transform='';if(e.type==='pointerup'&&(d>90||d>24&&vite>.5))fermeVolet()};
-  V.onpointerdown=e=>{if(large.matches||!e.target.closest('.poignee,h2'))return;g={y:e.clientY,t:e.timeStamp,d:0};V.setPointerCapture(e.pointerId);V.style.transition='none'};
-  V.onpointermove=e=>{if(g)V.style.transform=`translateY(${g.d=Math.max(0,e.clientY-g.y)}px)`};V.onpointerup=V.onpointercancel=fin}
-const hautPlan=()=>large.matches?140:76;
+// Le volet suit le doigt, même rattrapé en plein mouvement. L'élan décide : vers le bas il se réduit puis se ferme, vers le haut il s'agrandit.
+{const V=$('#volet');let g=null;const fin=e=>{if(!g)return;const{d,v}=g,vise=d+v*180;g=null;V.style.transition=V.style.transform='';if(e.type!=='pointerup')return;
+    if(vise<-50)V.classList.add('haute');else if(vise>110){if(V.classList.contains('haute')&&vise<320)V.classList.remove('haute');else fermeVolet()}};
+  V.onpointerdown=e=>{if(large.matches||e.target.closest('button')||!e.target.closest('.poignee,h2'))return;const y=new DOMMatrix(getComputedStyle(V).transform).m42;g={y:e.clientY-y,d:y,v:0,py:e.clientY,t:e.timeStamp};V.setPointerCapture(e.pointerId);V.style.transition='none';V.style.transform=`translateY(${y}px)`};
+  V.onpointermove=e=>{if(!g)return;const d=e.clientY-g.y,dt=Math.max(1,e.timeStamp-g.t);g.v=.6*g.v+.4*(e.clientY-g.py)/dt;g.py=e.clientY;g.t=e.timeStamp;g.d=d;V.style.transform=`translateY(${d<0?d*.25:d}px)`};V.onpointerup=V.onpointercancel=fin}
+const hautPlan=()=>large.matches?166:106;
 $('#allerA').onclick=e=>{const b=e.target.closest('button');if(b)scrollTo({top:$('#plan').getBoundingClientRect().top+scrollY+b.dataset.g*HP-hautPlan(),behavior:calme?'auto':'smooth'})};
 // Le sélecteur montre la partie de la ligne qu'on regarde.
 function repere(){if($('#ligneD').hidden||$('#live').hidden)return;const g=(hautPlan()+HP*2-$('#plan').getBoundingClientRect().top)/HP,B=$$('#allerA button'),n=Math.max(0,B.findLastIndex(b=>g>=+b.dataset.g));B.forEach((b,i)=>b.setAttribute('aria-pressed',i===n))}
 addEventListener('scroll',repere,{passive:true});
-large.addEventListener('change',()=>{$('#volet').classList.remove('flotte');peintLigne()});
+large.addEventListener('change',()=>{$('#volet').classList.remove('flotte');peintLigne()});new ResizeObserver(()=>peintLigne()).observe($('#plan')); // téléphone tourné : le plan se redessine tout de suite
 let tour=0;
-function seconde(){charge();if(++tour%15===0)peintTrains();if($('#live').hidden||document.hidden)return;
-  const s=Math.round((Date.now()-recu)/1e3),P=$('#pouls');P.hidden=!recu;if(recu){P.classList.toggle('vieux',s>300);P.lastChild.textContent=s>300?`Dernières données à ${heureDe(recu)}`:'Actualisé toutes les 2 minutes'}
-  if(!$('#ligneD').hidden&&trains){avance();if(tour%5===0)peintLigne()}}
-const appel=async u=>{const r=await fetch(SERVEUR+'/api/'+u,{signal:AbortSignal.timeout(25e3)});if(!r.ok)throw r.status;if(u==='trains')recuT=Math.min(Date.now(),+r.headers.get('x-recu')||Date.now());return r.json()};
+const COURT=6e5,LONG=27e5; // sans toucher l'écran : pause après 10 min, ou 45 min pendant un suivi
+function seconde(){const S=etatSuivi();alerte(S);if(!endormi&&Date.now()-geste>(S&&!['passe','supprime'].includes(S.etat)?LONG:COURT))metPause(true);
+  vite=!endormi&&!$('#live').hidden&&['roule','quai'].includes(S?.etat);veille(vite);
+  charge();if(++tour%15===0)peintTrains();if($('#live').hidden||document.hidden)return;
+  peintPouls();if(!endormi&&!$('#ligneD').hidden&&trains){avance();if(tour%5===0)peintLigne()}}
+for(const n of['pointerdown','keydown','scroll'])addEventListener(n,()=>{if(!endormi)geste=Date.now();else if($('#live').hidden)metPause(false)},{passive:true,capture:true});
+$('#reprendre').onclick=()=>metPause(false);
+const appel=async u=>{const r=await fetch(SERVEUR+'/api/'+u,{signal:AbortSignal.timeout(25e3)});if(!r.ok)throw r.status;if(r.status===204)return null;if(u.startsWith('trains'))recuT=Math.min(Date.now(),+r.headers.get('x-recu')||Date.now());return r.json()};
 const dit=e=>e===429?'Trop de demandes pour le moment. Réessaie plus tard.':typeof e==='number'?`Le direct ne répond pas (erreur ${e}).`:'Pas de réponse. Vérifie ta connexion internet.';
-// Trains et infos toutes les 2 min, seulement quand l'écran est regardé. Trains : dès que le serveur peut en avoir de plus frais.
+// Trains : dès que le serveur peut en avoir de plus frais, toutes les 30 s pendant un suivi, entre 1 et 3 min sinon. Infos toutes les 2 min. Rien quand personne ne regarde.
 async function charge(force){
-  if(enCours||!force&&(bloque||document.hidden||$('#live').hidden&&$('#services').hidden))return;
-  const t=Date.now(),vT=force||t-essai>=6e4&&t-recuT>=122e3,vI=force||t-essaiInfos>=12e4;if(!vT&&!vI)return;
+  if(force)metPause(false);if(enCours||!force&&(endormi||bloque||document.hidden||$('#live').hidden&&$('#services').hidden))return;
+  const t=Date.now(),vT=force||t-essai>=(vite?1e4:2e4)&&t-recuT>=(vite?3e4:6e4),vI=force||t-essaiInfos>=12e4;if(!vT&&!vI)return;
   enCours=true;if(vT)essai=t;if(vI)essaiInfos=t;peintDirect();
-  const[a,b]=await Promise.allSettled([vT?appel('trains').then(lireTrains):null,vI?appel('infos').then(j=>lireInfos(j,maintenant())):null]);
+  const[a,b]=await Promise.allSettled([vT?appel(`trains?depuis=${recuT}${vite?'&suivi=1':''}`).then(j=>j&&lireTrains(j)):null,vI?appel('infos').then(j=>lireInfos(j,maintenant())):null]);
   enCours=false;
   if(a.reason)panne=dit(a.reason);else if(a.value){trains=a.value;recu=recuT;panne=''}
   if(b.reason)panneInfos=`Infos trafic : ${dit(b.reason)}`;else if(b.value){infos=b.value;panneInfos=''}
   bloque=[a.reason,b.reason].some(e=>[401,403,429].includes(e));if(panne&&panneInfos.endsWith(panne))panneInfos='';
   peintDirect();peintTrains();peintLigne()}
 $('#versAller').onclick=()=>location.hash='aller';$('#majD').onclick=()=>charge(true);
-setInterval(seconde,1e3);document.addEventListener('visibilitychange',()=>charge());addEventListener('hashchange',()=>{charge();peintLigne()});
+setInterval(seconde,1e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden){metPause(false);charge()}});addEventListener('hashchange',()=>{metPause(false);charge();peintLigne();if(aSuivre&&!$('#live').hidden){const a=aSuivre;aSuivre=null;rendre=null;requestAnimationFrame(()=>suit(...a))}});
 $('#dateSv').addEventListener('change',peintDirect);
 site();peintDirect();
 

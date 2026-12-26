@@ -15,7 +15,7 @@ Rien à installer, gratuit, sans compte
 </div>
 
 <p align="center">
-  <img src="docs/images/live.jpg" width="270" alt="Le plan de la ligne B en direct, avec les trains et leur retard">
+  <img src="docs/images/live.jpg" width="270" alt="Un train suivi en direct, avec le temps avant la relève et son retard">
   &nbsp;&nbsp;
   <img src="docs/images/service.jpg" width="270" alt="Un service heure par heure, avec le lien vers les vraies fiches">
 </p>
@@ -26,6 +26,7 @@ Rien à installer, gratuit, sans compte
 |---|---|
 | Mon service heure par heure, et combien je conduis ? | **Services** |
 | Où sont les trains, lesquels sont en retard ? | **Live** |
+| La mission que je relève arrive quand ? | **Live**, puis touche le train |
 | Qu'est-ce qui est coupé, et pourquoi ? | **Live** |
 | Je pars à quelle heure pour être à Denfert avant 4 h 25 ? | **Temps**, puis Trajet |
 | Combien de temps on m'alloue pour rouler, garer ou dégarer ? | **Temps** |
@@ -34,6 +35,8 @@ Rien à installer, gratuit, sans compte
 | Que veut dire ce sigle, d'où sort ce chiffre ? | **Repères** |
 
 **La ligne est coupée.** Ouvre Live. Les gares touchées sont en pointillés rouges, et chaque train affiche son retard.
+
+**Tu attends ta relève.** Touche le train ou tape son code dans Live. Tu vois dans combien de minutes il arrive à ta gare, mis à jour toutes les 30 secondes environ. Garde une marge, c'est une estimation.
 
 **On t'envoie prendre dans une autre gare.** Ouvre Temps, puis Trajet, et choisis « Arriver avant ». Tu vois l'heure à laquelle partir, bus de nuit compris.
 

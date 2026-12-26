@@ -136,7 +136,11 @@ function lireTrains(J){
   const V=J.Siri.ServiceDelivery.EstimatedTimetableDelivery[0].EstimatedJourneyVersionFrame?.[0]?.EstimatedVehicleJourney||[];
   const arret=passe=>c=>({gare:c.StopPointName?.[0]?.value||'',passe,quai:!!c.VehicleAtStop,sup:[c.ArrivalStatus,c.DepartureStatus].includes('CANCELLED'),voie:(c.ArrivalPlatformName||c.DeparturePlatformName)?.value||'',
     prevu:Date.parse(c.AimedArrivalTime||c.AimedDepartureTime),part:Date.parse(c.ActualDepartureTime||c.ExpectedDepartureTime||c.ActualArrivalTime||c.ExpectedArrivalTime||c.AimedArrivalTime),reel:Date.parse(c.ActualArrivalTime||c.ExpectedArrivalTime||c.ActualDepartureTime||c.ExpectedDepartureTime||c.AimedArrivalTime||c.AimedDepartureTime)});
-  return V.map(j=>({nom:j.TrainNumbers?.TrainNumberRef?.[0]||'',maj:Date.parse(j.RecordedAtTime),court:/short/i.test(j.VehicleFeatureRef),arrets:[...(j.RecordedCalls?.RecordedCall||[]).map(arret(true)),...(j.EstimatedCalls?.EstimatedCall||[]).map(arret(false))]}));
+  // L'API mélange parfois gares franchies et gares à venir. On remet l'ordre de la ligne ; franchie = notée comme telle et heure passée, ou située avant une gare franchie.
+  const R=Date.parse(J.Siri.ServiceDelivery.ResponseTimestamp);
+  const range=(F,E)=>{const A=[...F,...E];if(!A.length||A.some(c=>!RANG.has(c.gare)))return A;for(const c of F)if(c.part>R+6e4)c.passe=false;
+    const s=sensLive(E.length>1?E:A)==='S'?1:-1;A.sort((a,b)=>s*(RANG.get(a.gare)-RANG.get(b.gare)));const k=A.findLastIndex(c=>c.passe);A.forEach((c,i)=>{if(i<k&&!c.sup)c.passe=true});return A};
+  return V.map(j=>({nom:j.TrainNumbers?.TrainNumberRef?.[0]||'',maj:Date.parse(j.RecordedAtTime),court:/short/i.test(j.VehicleFeatureRef),arrets:range((j.RecordedCalls?.RecordedCall||[]).map(arret(true)),(j.EstimatedCalls?.EstimatedCall||[]).map(arret(false)))}));
 }
 // Où en est le train d'une étape de conduite, entre la gare où tu le prends et celle où tu le quittes. null : absent du direct.
 function suivi(T,x,minuit){
@@ -178,6 +182,21 @@ function chemin(a,b){
   const L=[Math.min(A,B)<2&&Math.min(A,B),2,Math.max(A,B)>2&&Math.max(A,B)].filter(k=>k!==false).flatMap(k=>LIGNE_LIVE[k][1]),i=L.indexOf(a),j=L.indexOf(b);
   return i<=j?L.slice(i,j+1):L.slice(j,i+1).reverse();
 }
+// Relève : où en est la mission x pour la gare où tu la prends.
+// absent, avenir (pas partie), roule, quai, passe, supprime (jusqua : terminus avancé ; saute : gare non desservie), perdu (sans nouvelles).
+function etatReleve(x,gare,t,recu=t){
+  if(!x)return{etat:'absent'};
+  const A=x.arrets,i=A.findIndex(c=>c.gare===gare),c=A[i],vu=A.findLast(c=>c.passe),k=A.findLastIndex(c=>!c.sup);
+  if(!c||c.sup)return{etat:'supprime',jusqua:c&&k>=0&&k<i?A[k].gare:'',saute:!c||k>i};
+  if(c.quai)return{etat:'quai',voie:c.voie,retard:retardLive(c)};
+  if(c.passe)return{etat:'passe',reel:c.part,fin:i===k};
+  const e=etatLive(x,t,recu),parti=vu||A.some(c=>c.quai),d=A.find(c=>!c.sup),g=e?.glisse||0,reel=c.reel+g;
+  if(parti?!e:t-d.reel>6e5)return{etat:'perdu',vu};
+  return{etat:parti?'roule':'avenir',depart:d,reel,min:Math.max(0,Math.floor((reel-t)/6e4)),retard:retardLive(c)+Math.round(g/6e4),voie:c.voie};
+}
+// Gare de relève proposée : la tienne si la mission y passe encore, sinon le prochain attachement, sinon le terminus.
+const ATTACHES=['Denfert Rochereau','Massy-Palaiseau','Robinson','Saint-Rémy-lès-Chevreuse'];
+function gareReleve({arrets:A},pref){const R=A.filter(c=>!c.passe||c.quai);return(R.find(c=>c.gare===pref)||R.find(c=>ATTACHES.includes(c.gare))||R.at(-1)||A.at(-1)).gare}
 // Trains en ligne. de, vers : gares qui encadrent le train ; part : fraction du trajet. Un train tenu à quai y reste jusqu'à ce que le direct le dise parti.
 function enLigne(T,t,recu=t){
   return T.flatMap(x=>{const e=etatLive(x,t,recu);if(!e)return[];const{de,n,quai,suite,tenu,glisse}=e;
